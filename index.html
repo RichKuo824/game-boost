@@ -1,0 +1,2466 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>遊戲代肝輔助管理系統 v3.0 | Game Boost & Grind Manager Pro</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            background-image:
+                radial-gradient(circle at 12% 0%, rgba(6, 182, 212, 0.1) 0%, transparent 35%),
+                radial-gradient(circle at 88% 8%, rgba(139, 92, 246, 0.1) 0%, transparent 35%),
+                radial-gradient(circle at 50% 100%, rgba(236, 72, 153, 0.06) 0%, transparent 40%);
+            background-attachment: fixed;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #07090e; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #334155; }
+        input[type="range"] { accent-color: #06b6d4; }
+        .glass-card {
+            background: rgba(15, 20, 32, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(30, 41, 59, 0.9);
+        }
+        /* 隱私防窺模式 (老闆鍵) 模糊打碼樣式 */
+        body.privacy-active .sensitive,
+        body.privacy-active .privacy-blur {
+            filter: blur(7px);
+            user-select: none;
+            pointer-events: none;
+            transition: filter 0.2s ease;
+        }
+        body.privacy-active .sensitive-mask::after {
+            content: '****';
+        }
+        .sensitive,
+        .privacy-blur {
+            transition: filter 0.2s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row antialiased selection:bg-cyan-500/30 selection:text-cyan-200 pb-20 lg:pb-0">
+
+    <!-- ==================== 電腦版左側邊欄 (Desktop Sidebar) ==================== -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-[#0b0f19] border-r border-slate-800/80 z-30">
+        <!-- Logo -->
+        <div class="p-5 border-b border-slate-800/80 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 via-violet-600 to-pink-500 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
+                <i data-lucide="gamepad-2" class="w-6 h-6 text-white"></i>
+            </div>
+            <div>
+                <h1 class="text-base font-extrabold text-white tracking-tight flex items-center gap-1.5">
+                    代肝管理系統
+                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-pink-500/15 text-pink-400 border border-pink-500/30">v3.0</span>
+                </h1>
+                <p class="text-[11px] text-slate-400">Boost & Grind Pro</p>
+            </div>
+        </div>
+
+        <!-- 導覽選單 -->
+        <nav class="flex-1 p-3 space-y-1 overflow-y-auto" id="desktopNav">
+            <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+                <i data-lucide="layout-dashboard" class="w-4 h-4"></i> 總覽與財務報表
+            </button>
+            <button onclick="switchTab('daily')" data-tab="daily" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+                <i data-lucide="calendar-check-2" class="w-4 h-4"></i> 每日代肝看板
+            </button>
+            <button onclick="switchTab('orders')" data-tab="orders" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+                <i data-lucide="clipboard-list" class="w-4 h-4"></i> 訂單與拆帳管理
+            </button>
+            <button onclick="switchTab('clients')" data-tab="clients" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+                <i data-lucide="users" class="w-4 h-4"></i> 客戶經營 (CRM)
+            </button>
+            <button onclick="switchTab('games')" data-tab="games" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+                <i data-lucide="tags" class="w-4 h-4"></i> 遊戲與價目表
+            </button>
+            <button onclick="switchTab('timers')" data-tab="timers" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+                <i data-lucide="timer" class="w-4 h-4"></i> 活動與高難倒數
+            </button>
+            <button onclick="switchTab('bot')" data-tab="bot" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+                <i data-lucide="bot" class="w-4 h-4"></i> 同步與雙向機器人
+            </button>
+        </nav>
+
+        <!-- 底部備份快捷區 -->
+        <div class="p-4 border-t border-slate-800/80 space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="exportData()" class="px-2.5 py-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-medium transition flex items-center justify-center gap-1.5 border border-slate-700">
+                    <i data-lucide="download" class="w-3.5 h-3.5 text-cyan-400"></i> 匯出
+                </button>
+                <label class="px-2.5 py-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-medium transition flex items-center justify-center gap-1.5 border border-slate-700 cursor-pointer">
+                    <i data-lucide="upload" class="w-3.5 h-3.5 text-violet-400"></i> 匯入
+                    <input type="file" accept=".json" class="hidden" onchange="importData(event)">
+                </label>
+            </div>
+            <button onclick="openConfirmModal('resetSample')" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-rose-950/50 text-slate-400 hover:text-rose-300 text-xs transition flex items-center justify-center gap-1.5 border border-slate-800 hover:border-rose-500/30">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> 重置範例資料
+            </button>
+        </div>
+    </aside>
+
+    <!-- ==================== 主內容包裝層 ==================== -->
+    <div class="flex-1 lg:pl-64 min-w-0 flex flex-col">
+
+        <!-- ==================== 全域頂部列 (常駐所有頁面) ==================== -->
+        <header class="sticky top-0 z-20 bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-800/80 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- 左側：手機 Logo 或 同步房間狀態 -->
+            <div class="flex items-center gap-3">
+                <div class="lg:hidden w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 via-violet-600 to-pink-500 flex items-center justify-center shrink-0">
+                    <i data-lucide="gamepad-2" class="w-4 h-4 text-white"></i>
+                </div>
+                <button onclick="openSyncModal()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 transition text-xs">
+                    <span id="syncStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span id="syncStatusText" class="font-semibold text-slate-200">連線中...</span>
+                    <span id="syncRoomBadge" class="hidden sm:inline text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-cyan-400 font-mono">私人雲端</span>
+                    <i data-lucide="settings-2" class="w-3.5 h-3.5 text-slate-400"></i>
+                </button>
+            </div>
+
+            <!-- 右側：隱私防窺模式 (老闆鍵) + 快捷操作 -->
+            <div class="flex items-center gap-2">
+                <button id="privacyToggleBtn" onclick="togglePrivacyMode()" title="快捷鍵 Alt + P" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition flex items-center gap-2">
+                    <i id="privacyIcon" data-lucide="eye-off" class="w-4 h-4 text-pink-400"></i>
+                    <span id="privacyBtnText">防窺打碼</span>
+                    <kbd class="hidden sm:inline text-[10px] px-1.5 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-700 font-mono">Alt+P</kbd>
+                </button>
+                <button onclick="openOrderModal()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-violet-600 hover:from-cyan-500 hover:to-violet-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-cyan-500/20">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">新增訂單</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ==================== 主視圖區 ==================== -->
+        <main class="max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6 flex-1">
+
+            <!-- ==================== 1. 總覽儀表板 & 財務報表 ==================== -->
+            <section id="view-dashboard" class="tab-view space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-white tracking-tight">總覽與財務報表</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">即時掌握營運 KPI、近半年營收趨勢與包月續單提醒</p>
+                    </div>
+                </div>
+
+                <!-- KPI 卡片 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <div class="glass-card rounded-2xl p-5 hover:border-cyan-500/40 transition">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-medium text-slate-400">進行中訂單</p>
+                                <h3 id="statActiveOrders" class="text-3xl font-extrabold text-white mt-1">0</h3>
+                            </div>
+                            <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400">
+                                <i data-lucide="flame" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <p id="statTotalOrders" class="text-xs text-slate-500 mt-3">總計 0 筆委託</p>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-5 hover:border-violet-500/40 transition">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-medium text-slate-400">今日日常完成率</p>
+                                <div class="flex items-baseline gap-2 mt-1">
+                                    <h3 id="statDailyTasks" class="text-3xl font-extrabold text-white">0/0</h3>
+                                    <span id="statDailyPercent" class="text-xs font-bold text-violet-400">0%</span>
+                                </div>
+                            </div>
+                            <div class="w-10 h-10 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-400">
+                                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="w-full bg-slate-800 rounded-full h-2 mt-3 overflow-hidden">
+                            <div id="statDailyBar" class="bg-gradient-to-r from-cyan-500 via-violet-500 to-pink-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-5 hover:border-emerald-500/40 transition">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-medium text-slate-400">實收總額 (訂金+尾款)</p>
+                                <h3 id="statPaidRevenue" class="text-3xl font-extrabold text-emerald-400 mt-1 sensitive">$0</h3>
+                            </div>
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                                <i data-lucide="wallet" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-3">已入帳實收金額</p>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-5 hover:border-amber-500/40 transition">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-medium text-slate-400">待收尾款總額</p>
+                                <h3 id="statPendingRevenue" class="text-3xl font-extrabold text-amber-400 mt-1 sensitive">$0</h3>
+                            </div>
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+                                <i data-lucide="coins" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-3">尚未結清之餘額</p>
+                    </div>
+                </div>
+
+                <!-- 財務視覺化圖表 (Chart.js) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <div class="lg:col-span-8 glass-card rounded-2xl p-5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                <i data-lucide="bar-chart-3" class="w-4 h-4 text-cyan-400"></i> 近 6 個月營收趨勢圖 (NT$)
+                            </h3>
+                            <span class="text-[11px] text-slate-400">實收 vs 待收</span>
+                        </div>
+                        <div class="relative h-64 w-full sensitive">
+                            <canvas id="revenueTrendChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-4 glass-card rounded-2xl p-5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                <i data-lucide="pie-chart" class="w-4 h-4 text-pink-400"></i> 各遊戲營收佔比
+                            </h3>
+                            <span class="text-[11px] text-slate-400">依訂單總額</span>
+                        </div>
+                        <div class="relative h-64 w-full flex items-center justify-center sensitive">
+                            <canvas id="gameShareChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 包月／包週「即將到期」續單提醒區 (<= 3天) -->
+                <div class="glass-card rounded-2xl p-5 space-y-4 border-amber-500/30">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
+                            <h3 class="text-base font-bold text-white">包月／包週「即將到期」續單提醒 (≤ 3 天)</h3>
+                        </div>
+                        <span class="text-xs text-amber-300/80">一鍵複製客製化續約話術，提升老客回購率</span>
+                    </div>
+                    <div id="expiringOrdersContainer" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                        <!-- JS 動態渲染 -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 2. 每日代肝看板 (含禁忌標籤 & 資產快照) ==================== -->
+            <section id="view-daily" class="tab-view hidden space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-white tracking-tight">每日代肝看板</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">含客戶禁忌紅字警告、上號前後資產快照驗證與一鍵回報</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="dailyGameFilter" onchange="renderDailyBoard()" class="bg-[#0f1420] border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-cyan-500">
+                            <option value="ALL">所有遊戲</option>
+                        </select>
+                        <button onclick="openConfirmModal('resetDaily')" class="px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-bold transition flex items-center gap-1.5">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> 隔日重置日常
+                        </button>
+                    </div>
+                </div>
+
+                <div id="dailyBoardContainer" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                    <!-- JS 動態渲染 -->
+                </div>
+            </section>
+
+            <!-- ==================== 3. 訂單與拆帳管理 ==================== -->
+            <section id="view-orders" class="tab-view hidden space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-white tracking-tight">訂單與拆帳管理</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">訂金與尾款拆分追蹤、一鍵收款、進度條同步與複選計價</p>
+                    </div>
+                    <button onclick="openOrderModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-violet-600 hover:from-cyan-500 hover:to-violet-500 text-white text-sm font-semibold transition flex items-center gap-2 shadow-lg shadow-violet-500/20 self-start sm:self-auto">
+                        <i data-lucide="plus" class="w-4 h-4"></i> 新增代肝訂單
+                    </button>
+                </div>
+
+                <div class="glass-card rounded-2xl p-4 flex flex-col md:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="orderSearch" oninput="renderOrders()" placeholder="搜尋客戶、帳號、備註..." class="w-full bg-[#07090e] border border-slate-700 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <select id="orderGameFilter" onchange="renderOrders()" class="bg-[#07090e] border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500">
+                        <option value="ALL">所有遊戲</option>
+                    </select>
+                    <select id="orderStatusFilter" onchange="renderOrders()" class="bg-[#07090e] border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-500">
+                        <option value="ALL">所有狀態</option>
+                        <option value="進行中">進行中</option>
+                        <option value="待付款">待付款</option>
+                        <option value="已完成">已完成</option>
+                    </select>
+                </div>
+
+                <div id="ordersListContainer" class="space-y-3">
+                    <!-- JS 動態渲染 -->
+                </div>
+            </section>
+
+            <!-- ==================== 4. 客戶經營管理 (CRM) ==================== -->
+            <section id="view-clients" class="tab-view hidden space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-white tracking-tight">客戶經營管理 (CRM)</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">自動彙整消費總額與 VIP 等級、信用評級警語與預設禁忌標籤</p>
+                    </div>
+                    <button onclick="openClientModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-pink-600 to-violet-600 hover:from-pink-500 hover:to-violet-500 text-white text-sm font-semibold transition flex items-center gap-2 self-start sm:self-auto shadow-lg shadow-pink-500/20">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i> 新增客戶檔案
+                    </button>
+                </div>
+
+                <div id="clientsContainer" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    <!-- JS 動態渲染 -->
+                </div>
+            </section>
+
+            <!-- ==================== 5. 遊戲與價目表 ==================== -->
+            <section id="view-games" class="tab-view hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-white tracking-tight">遊戲與價目表管理</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">自訂遊戲、貨幣名稱與專屬委託細項，即時試算並一鍵轉單</p>
+                    </div>
+                    <button onclick="openGameModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-violet-600 text-white text-sm font-semibold transition flex items-center gap-2 self-start sm:self-auto">
+                        <i data-lucide="plus" class="w-4 h-4"></i> 新增遊戲
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-4 space-y-2.5" id="gamesListContainer"></div>
+                    <div class="lg:col-span-8 space-y-6">
+                        <div class="glass-card rounded-2xl p-5 space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                                <div>
+                                    <h3 id="selectedGamePricingTitle" class="text-base font-bold text-white">請選擇遊戲</h3>
+                                    <p class="text-xs text-slate-400">勾選項目即可在下方快速報價機即時試算</p>
+                                </div>
+                                <button onclick="openServiceModal()" class="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-semibold transition flex items-center gap-1.5 self-start sm:self-auto">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> 新增委託細項
+                                </button>
+                            </div>
+                            <div id="gameServicesContainer" class="space-y-2"></div>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-5 space-y-4 border-violet-500/30">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                    <i data-lucide="calculator" class="w-4 h-4 text-violet-400"></i> 快速報價計算機
+                                </h3>
+                                <div class="flex items-center gap-2">
+                                    <label class="text-xs text-slate-400">折扣：</label>
+                                    <select id="quoteDiscount" onchange="updateQuickQuote()" class="bg-[#07090e] border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white">
+                                        <option value="1">原價</option>
+                                        <option value="0.95">95 折</option>
+                                        <option value="0.9">9 折</option>
+                                        <option value="0.85">85 折</option>
+                                        <option value="0.8">8 折</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <textarea id="quotePreviewBox" rows="7" readonly class="w-full bg-[#07090e] border border-slate-800 rounded-xl p-3 text-xs text-slate-300 font-mono leading-relaxed focus:outline-none resize-none"></textarea>
+                                <div class="flex flex-col justify-between gap-3">
+                                    <div class="bg-[#07090e] rounded-xl p-4 border border-slate-800 space-y-2">
+                                        <div class="flex justify-between text-xs text-slate-400"><span>小計</span><span id="quoteSub">NT$ 0</span></div>
+                                        <div class="flex justify-between text-xs text-violet-400"><span>折扣</span><span id="quoteDisc">- NT$ 0</span></div>
+                                        <div class="border-t border-slate-800 pt-2 flex justify-between items-baseline">
+                                            <span class="text-sm font-bold text-white">報價總計</span>
+                                            <span id="quoteGrandTotal" class="text-2xl font-extrabold text-cyan-400">NT$ 0</span>
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <button onclick="copyQuickQuote()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 border border-slate-700">
+                                            <i data-lucide="copy" class="w-3.5 h-3.5 text-cyan-400"></i> 複製報價單
+                                        </button>
+                                        <button onclick="convertQuoteToOrder()" class="py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-violet-600 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+                                            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i> 轉為訂單
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 6. 活動與高難重置倒數 ==================== -->
+            <section id="view-timers" class="tab-view hidden space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-white tracking-tight">活動與高難重置倒數</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">即時追蹤深淵、混沌回憶、逆境深塔與式輿防衛戰，剩餘不足 48 小時自動高亮</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="copyUpcomingTimers()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i data-lucide="copy" class="w-3.5 h-3.5 text-cyan-400"></i> 複製清單
+                        </button>
+                        <button onclick="pushUrgentTimersToDiscord()" class="px-3.5 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 text-xs font-semibold transition flex items-center gap-1.5">
+                            <i data-lucide="send" class="w-3.5 h-3.5"></i> 推送 DC
+                        </button>
+                        <button onclick="openTimerModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-violet-600 text-white text-xs font-bold transition flex items-center gap-1.5">
+                            <i data-lucide="plus" class="w-4 h-4"></i> 新增提醒
+                        </button>
+                    </div>
+                </div>
+                <div id="timersContainer" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+            </section>
+
+            <!-- ==================== 7. 跨裝置同步與雙向機器人中心 ==================== -->
+            <section id="view-bot" class="tab-view hidden space-y-6">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-white tracking-tight">同步與雙向機器人中心</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Discord Webhook 單向推播、互動式雙向指令模擬器，以及一鍵匯出可部署的 Node.js Bot 程式碼</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- 左欄：互動式雙向機器人指令模擬器 (7 cols) -->
+                    <div class="lg:col-span-7 glass-card rounded-2xl flex flex-col overflow-hidden border-cyan-500/30">
+                        <div class="px-5 py-3.5 bg-[#121826] border-b border-slate-800 flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                                <h3 class="text-sm font-bold text-white">雙向機器人指令模擬器 (即時讀寫系統資料)</h3>
+                            </div>
+                            <button onclick="clearBotChat()" class="text-[11px] text-slate-400 hover:text-white">清空對話</button>
+                        </div>
+
+                        <!-- 快捷指令按鈕 -->
+                        <div class="px-4 py-2.5 bg-[#0b0f19] border-b border-slate-800/80 flex flex-wrap gap-1.5">
+                            <button onclick="runBotCommand('/查詢 小宇')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-cyan-500/20 text-cyan-300 border border-slate-700 font-mono transition">/查詢 小宇</button>
+                            <button onclick="runBotCommand('/done 小宇 原神')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-emerald-500/20 text-emerald-300 border border-slate-700 font-mono transition">/done 小宇 原神</button>
+                            <button onclick="runBotCommand('/快照 小宇 12800 12960')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-violet-500/20 text-violet-300 border border-slate-700 font-mono transition">/快照 小宇 12800 12960</button>
+                            <button onclick="runBotCommand('/到期')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-500/20 text-amber-300 border border-slate-700 font-mono transition">/到期</button>
+                        </div>
+
+                        <!-- 聊天訊息區 -->
+                        <div id="botChatLog" class="flex-1 p-4 space-y-3 overflow-y-auto min-h-[280px] max-h-[380px] bg-[#07090e] font-mono text-xs">
+                            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 text-slate-300 leading-relaxed">
+                                <span class="text-cyan-400 font-bold">🤖 BoostBot v3.0：</span> 您好！您可以點擊上方快捷指令，或輸入以下指令直接操作真實資料：<br>
+                                • <span class="text-cyan-300">/查詢 [客戶名]</span> — 查詢進行中訂單、進度與待收尾款<br>
+                                • <span class="text-emerald-300">/done [客戶名] [遊戲名]</span> — 一鍵打卡完成該帳號今日任務<br>
+                                • <span class="text-violet-300">/快照 [客戶名] [上號前] [下號後]</span> — 寫入今日資產快照並計算差額<br>
+                                • <span class="text-amber-300">/到期</span> — 列出 3 天內即將到期的包月訂單
+                            </div>
+                        </div>
+
+                        <!-- 輸入列 -->
+                        <form onsubmit="handleBotInput(event)" class="p-3 bg-[#0f1420] border-t border-slate-800 flex gap-2">
+                            <input type="text" id="botCmdInput" placeholder="輸入指令，例如：/查詢 小宇" class="flex-1 bg-[#07090e] border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white font-mono focus:outline-none focus:border-cyan-500">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition">發送</button>
+                        </form>
+                    </div>
+
+                    <!-- 右欄：Discord Webhook 設定 (5 cols) -->
+                    <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <i data-lucide="webhook" class="w-4 h-4 text-indigo-400"></i> Discord Webhook 單向推播
+                        </h3>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Discord Webhook URL</label>
+                                <input type="url" id="webhookUrlInput" onchange="saveWebhookSettings()" placeholder="https://discord.com/api/webhooks/..." class="w-full bg-[#07090e] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">回報文案開頭</label>
+                                <input type="text" id="reportPrefixInput" onchange="saveWebhookSettings()" class="w-full bg-[#07090e] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">回報文案結尾</label>
+                                <input type="text" id="reportSuffixInput" onchange="saveWebhookSettings()" class="w-full bg-[#07090e] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 gap-2 pt-2 border-t border-slate-800">
+                            <button onclick="testDiscordWebhook()" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition flex items-center justify-center gap-1.5 border border-slate-700">
+                                <i data-lucide="radio" class="w-3.5 h-3.5 text-emerald-400"></i> 發送測試訊息
+                            </button>
+                            <button onclick="pushDailySummaryToDiscord()" class="py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="list-checks" class="w-3.5 h-3.5"></i> 推送今日進度總覽
+                            </button>
+                            <button onclick="pushUrgentTimersToDiscord()" class="py-2 rounded-xl bg-rose-600/80 hover:bg-rose-500 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i> 推送 72 小時到期提醒
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 雙向機器人程式碼匯出區 -->
+                <div class="glass-card rounded-2xl p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                        <div>
+                            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                <i data-lucide="code-2" class="w-5 h-5 text-pink-400"></i> 一鍵匯出 24 小時雙向機器人程式碼
+                            </h3>
+                            <p class="text-xs text-slate-400 mt-0.5">連通同一個 Firebase Firestore 資料庫，部署至 Render / Railway / VPS 即可使用</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="switchBotCodeTab('discord')" id="btnCodeDiscord" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold transition">Discord Bot (Node.js)</button>
+                            <button onclick="switchBotCodeTab('line')" id="btnCodeLine" class="px-3.5 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold transition">LINE Bot (Node.js)</button>
+                            <button onclick="copyBotTemplateCode()" class="px-3.5 py-1.5 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-300 border border-cyan-500/30 text-xs font-bold transition flex items-center gap-1.5">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> 複製程式碼
+                            </button>
+                        </div>
+                    </div>
+                    <pre id="botCodePreview" class="bg-[#07090e] border border-slate-800 rounded-xl p-4 text-[11px] text-slate-300 font-mono overflow-x-auto max-h-80 leading-relaxed"></pre>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ==================== 手機版底部導覽列 ==================== -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-[#0b0f19]/95 backdrop-blur-md border-t border-slate-800 z-30 flex justify-around items-center px-1 py-1.5">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="m-nav-btn flex flex-col items-center gap-0.5 p-1 text-[10px] font-medium"><i data-lucide="layout-dashboard" class="w-4 h-4"></i>總覽</button>
+        <button onclick="switchTab('daily')" data-tab="daily" class="m-nav-btn flex flex-col items-center gap-0.5 p-1 text-[10px] font-medium"><i data-lucide="calendar-check-2" class="w-4 h-4"></i>看板</button>
+        <button onclick="switchTab('orders')" data-tab="orders" class="m-nav-btn flex flex-col items-center gap-0.5 p-1 text-[10px] font-medium"><i data-lucide="clipboard-list" class="w-4 h-4"></i>訂單</button>
+        <button onclick="switchTab('clients')" data-tab="clients" class="m-nav-btn flex flex-col items-center gap-0.5 p-1 text-[10px] font-medium"><i data-lucide="users" class="w-4 h-4"></i>客戶</button>
+        <button onclick="switchTab('games')" data-tab="games" class="m-nav-btn flex flex-col items-center gap-0.5 p-1 text-[10px] font-medium"><i data-lucide="tags" class="w-4 h-4"></i>價目</button>
+        <button onclick="switchTab('timers')" data-tab="timers" class="m-nav-btn flex flex-col items-center gap-0.5 p-1 text-[10px] font-medium"><i data-lucide="timer" class="w-4 h-4"></i>倒數</button>
+        <button onclick="switchTab('bot')" data-tab="bot" class="m-nav-btn flex flex-col items-center gap-0.5 p-1 text-[10px] font-medium"><i data-lucide="bot" class="w-4 h-4"></i>機器人</button>
+    </nav>
+
+    <!-- ==================== Modal 1：新增 / 編輯訂單 (含拆帳與禁忌標籤) ==================== -->
+    <div id="orderModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-[#0f1420] border border-slate-700 rounded-2xl w-full max-w-2xl shadow-2xl my-6 overflow-hidden">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-[#131929]">
+                <h3 id="orderModalTitle" class="text-base font-bold text-white">新增代肝訂單</h3>
+                <button onclick="closeModal('orderModal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="orderForm" onsubmit="saveOrder(event)" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                <input type="hidden" id="ordId">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">選擇現有客戶 (自動帶入禁忌標籤)</label>
+                        <select id="ordClientSelect" onchange="onOrderClientSelect()" class="w-full bg-[#07090e] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">客戶顯示名稱 *</label>
+                        <input type="text" id="ordClient" required placeholder="例如：小宇" class="w-full bg-[#07090e] border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs text-slate-300 mb-1">帳號 / UID / 聯絡方式 *</label>
+                        <input type="text" id="ordAccount" required placeholder="例如：亞服 801234567 / DC: yu" class="w-full bg-[#07090e] border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">選擇遊戲 *</label>
+                        <select id="ordGameId" onchange="renderOrderModalServices()" class="w-full bg-[#07090e] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"></select>
+                    </div>
+                </div>
+
+                <!-- 複選委託細項 -->
+                <div class="bg-[#07090e] border border-slate-800 rounded-xl p-4 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold text-cyan-400">複選委託細項與數量</label>
+                        <span id="ordAutoSumLabel" class="text-xs text-slate-400">系統試算：NT$ 0</span>
+                    </div>
+                    <div id="ordServicesCheckboxes" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- 訂金與尾款拆分 -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-900/60 p-3.5 rounded-xl border border-slate-800">
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">訂單總額 (NT$) *</label>
+                        <input type="number" id="ordAmount" required min="0" class="w-full bg-[#07090e] border border-slate-700 rounded-lg px-3 py-1.5 text-sm font-bold text-cyan-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-emerald-300 mb-1">已付訂金 (NT$)</label>
+                        <input type="number" id="ordPaidDeposit" min="0" value="0" class="w-full bg-[#07090e] border border-slate-700 rounded-lg px-3 py-1.5 text-sm font-bold text-emerald-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-emerald-300 mb-1">已付尾款 (NT$)</label>
+                        <input type="number" id="ordPaidFinal" min="0" value="0" class="w-full bg-[#07090e] border border-slate-700 rounded-lg px-3 py-1.5 text-sm font-bold text-emerald-400">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">訂單狀態</label>
+                        <select id="ordStatus" class="w-full bg-[#07090e] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                            <option value="進行中">進行中</option>
+                            <option value="待付款">待付款</option>
+                            <option value="已完成">已完成</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-amber-300 mb-1">包月 / 委託到期日 (連動續單提醒)</label>
+                        <input type="date" id="ordDueDate" class="w-full bg-[#07090e] border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-rose-400 mb-1">客戶禁忌紅字標籤 (以逗號分隔，如：禁碰卡池,不領信箱,需隱身登入)</label>
+                    <input type="text" id="ordTaboos" placeholder="禁碰卡池, 不領信箱, 不回私訊" class="w-full bg-[#07090e] border border-rose-500/40 rounded-xl px-3.5 py-2 text-sm text-rose-200">
+                </div>
+
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1">其他備註</label>
+                    <textarea id="ordNotes" rows="2" class="w-full bg-[#07090e] border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                    <button type="button" onclick="closeModal('orderModal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm">取消</button>
+                    <button type="submit" class="px-6 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-violet-600 text-white text-sm font-bold">儲存訂單</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== Modal 2：上號前後資產快照 ==================== -->
+    <div id="snapshotModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-[#0f1420] border border-slate-700 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-[#131929]">
+                <h3 id="snapModalTitle" class="text-base font-bold text-white flex items-center gap-2">
+                    <i data-lucide="camera" class="w-4 h-4 text-cyan-400"></i> 資產快照驗證
+                </h3>
+                <button onclick="closeModal('snapshotModal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveSnapshot(event)" class="p-5 space-y-4">
+                <input type="hidden" id="snapOrderId">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label id="snapBeforeLabel" class="block text-xs text-slate-300 mb-1">上號前數值 *</label>
+                        <input type="number" id="snapBefore" required oninput="previewSnapDiff()" class="w-full bg-[#07090e] border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white">
+                    </div>
+                    <div>
+                        <label id="snapAfterLabel" class="block text-xs text-slate-300 mb-1">下號後數值 *</label>
+                        <input type="number" id="snapAfter" required oninput="previewSnapDiff()" class="w-full bg-[#07090e] border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white">
+                    </div>
+                </div>
+                <div id="snapDiffPreview" class="p-3 rounded-xl bg-[#07090e] border border-slate-800 text-xs font-bold text-center text-slate-400">
+                    請輸入上號前後數值以自動計算差額
+                </div>
+                <div class="space-y-2.5">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">上號前截圖連結 (Discord / Imgur URL，選填)</label>
+                        <input type="url" id="snapBeforeUrl" placeholder="https://cdn.discordapp.com/..." class="w-full bg-[#07090e] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">下號後截圖連結 (Discord / Imgur URL，選填)</label>
+                        <input type="url" id="snapAfterUrl" placeholder="https://cdn.discordapp.com/..." class="w-full bg-[#07090e] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('snapshotModal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm">取消</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-bold">儲存快照</button>
+                </div>
+            </form>
+            <!-- 歷史快照紀錄 -->
+            <div class="px-5 pb-5 border-t border-slate-800 pt-3">
+                <p class="text-xs font-bold text-slate-400 mb-2">歷史快照紀錄</p>
+                <div id="snapHistoryList" class="space-y-1.5 max-h-36 overflow-y-auto text-xs"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== Modal 3：新增 / 編輯客戶 (CRM) ==================== -->
+    <div id="clientModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#0f1420] border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-[#131929]">
+                <h3 id="clientModalTitle" class="text-base font-bold text-white">新增客戶檔案</h3>
+                <button onclick="closeModal('clientModal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveClient(event)" class="p-5 space-y-3.5">
+                <input type="hidden" id="cliId">
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1">客戶名稱 *</label>
+                    <input type="text" id="cliName" required class="w-full bg-[#07090e] border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1">聯絡方式 (DC ID / LINE 名稱)</label>
+                    <input type="text" id="cliContact" placeholder="DC: name#1234 / LINE: xxx" class="w-full bg-[#07090e] border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1">信用評級</label>
+                    <select id="cliCredit" class="w-full bg-[#07090e] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                        <option value="優良">優良 (付款爽快)</option>
+                        <option value="正常">正常</option>
+                        <option value="注意-易拖欠">注意 - 易拖欠尾款</option>
+                        <option value="黑名單">黑名單 (拒絕往來)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs text-rose-400 mb-1">預設禁忌紅字標籤 (逗號分隔)</label>
+                    <input type="text" id="cliTaboos" placeholder="禁碰卡池, 需隱身登入" class="w-full bg-[#07090e] border border-rose-500/40 rounded-xl px-3.5 py-2 text-sm text-rose-200">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1">內部備註警語</label>
+                    <textarea id="cliNotes" rows="2" class="w-full bg-[#07090e] border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('clientModal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm">取消</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-pink-600 hover:bg-pink-500 text-white text-sm font-bold">儲存客戶</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== Modal 4：跨裝置雲端同步設定 ==================== -->
+    <div id="syncModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#0f1420] border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-[#131929]">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i data-lucide="cloud" class="w-4 h-4 text-cyan-400"></i> 跨裝置雲端同步設定
+                </h3>
+                <button onclick="closeModal('syncModal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-5 space-y-4">
+                <!-- 連線狀態與錯誤訊息顯示 -->
+                <div class="bg-[#07090e] border border-slate-800 rounded-xl p-3.5 text-xs space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-slate-400">目前同步路徑：</span>
+                        <span id="syncDocPathDisplay" class="font-mono text-cyan-400">gbgm_rooms/studio-main</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-slate-400">匿名驗證 UID：</span>
+                        <span id="syncUserIdDisplay" class="font-mono text-slate-300 truncate max-w-[190px]">連線中...</span>
+                    </div>
+                    <p id="syncErrorDetail" class="hidden text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-lg p-2 mt-1 leading-relaxed"></p>
+                </div>
+
+                <!-- 同步房間代碼切換 -->
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1">同步房間代碼 (Room Code，建議設為複雜隨機碼)</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="syncRoomInput" placeholder="例如：boost_9xK2mP7q" class="flex-1 bg-[#07090e] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-mono">
+                        <button onclick="applySyncRoom()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition">切換房間</button>
+                    </div>
+                </div>
+
+                <!-- 手動立即同步 -->
+                <button onclick="manualSyncNow()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-violet-600 hover:from-cyan-500 hover:to-violet-500 text-white text-xs font-bold transition flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> 手動立即同步至雲端
+                </button>
+
+                <!-- JSON 匯出與匯入備份 -->
+                <div class="pt-3 border-t border-slate-800 space-y-2">
+                    <p class="text-xs font-semibold text-slate-400">本機 JSON 備份還原</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="exportData()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition flex items-center justify-center gap-1.5 border border-slate-700">
+                            <i data-lucide="download" class="w-3.5 h-3.5 text-cyan-400"></i> 匯出 JSON
+                        </button>
+                        <label class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition flex items-center justify-center gap-1.5 border border-slate-700 cursor-pointer">
+                            <i data-lucide="upload" class="w-3.5 h-3.5 text-violet-400"></i> 匯入 JSON
+                            <input type="file" accept=".json" class="hidden" onchange="importData(event)">
+                        </label>
+                    </div>
+                </div>
+
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                    提示：電腦與手機輸入相同的「同步房間代碼」即可即時同步；若斷網或權限異常，資料仍會自動備份於瀏覽器本機 (`localStorage`)。
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== Modal 5：遊戲 / 服務 / 倒數 / 確認 ==================== -->
+    <div id="gameModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#0f1420] border border-slate-700 rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-[#131929]">
+                <h3 id="gameModalTitle" class="text-base font-bold text-white">新增遊戲</h3>
+                <button onclick="closeModal('gameModal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveGame(event)" class="p-5 space-y-3.5">
+                <input type="hidden" id="gmId">
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1">遊戲名稱 *</label>
+                    <input type="text" id="gmName" required class="w-full bg-[#07090e] border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1">主要資源 / 貨幣名稱 (用於資產快照) *</label>
+                    <input type="text" id="gmCurrency" required placeholder="例如：原石 / 星瓊 / 星聲 / 菲林" class="w-full bg-[#07090e] border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">代表色</label>
+                        <input type="color" id="gmColor" value="#06b6d4" class="w-full h-10 bg-[#07090e] border border-slate-700 rounded-xl p-1">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">重置時間</label>
+                        <input type="time" id="gmResetTime" value="04:00" class="w-full h-10 bg-[#07090e] border border-slate-700 rounded-xl px-3 text-sm text-white">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('gameModal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm">取消</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-cyan-600 text-white text-sm font-bold">儲存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="serviceModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#0f1420] border border-slate-700 rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-[#131929]">
+                <h3 id="serviceModalTitle" class="text-base font-bold text-white">新增委託細項</h3>
+                <button onclick="closeModal('serviceModal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveService(event)" class="p-5 space-y-3.5">
+                <input type="hidden" id="srvId">
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1">項目名稱 *</label>
+                    <input type="text" id="srvName" required class="w-full bg-[#07090e] border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label class="block text-xs text-slate-300 mb-1">單價 (NT$)</label><input type="number" id="srvPrice" required min="0" value="50" class="w-full bg-[#07090e] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"></div>
+                    <div><label class="block text-xs text-slate-300 mb-1">單位</label><input type="text" id="srvUnit" required value="次" class="w-full bg-[#07090e] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"></div>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1">類型</label>
+                    <select id="srvType" class="w-full bg-[#07090e] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                        <option value="daily">每日重複</option>
+                        <option value="once">單次委託 / 活動</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('serviceModal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm">取消</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-cyan-600 text-white text-sm font-bold">儲存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="timerModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#0f1420] border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-[#131929]">
+                <h3 id="timerModalTitle" class="text-base font-bold text-white">新增倒數提醒</h3>
+                <button onclick="closeModal('timerModal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveTimer(event)" class="p-5 space-y-3.5">
+                <input type="hidden" id="tmId">
+                <div><label class="block text-xs text-slate-300 mb-1">所屬遊戲</label><select id="tmGameId" class="w-full bg-[#07090e] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"></select></div>
+                <div><label class="block text-xs text-slate-300 mb-1">活動 / 關卡名稱 *</label><input type="text" id="tmName" required class="w-full bg-[#07090e] border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white"></div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">類型</label>
+                        <select id="tmType" class="w-full bg-[#07090e] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                            <option value="高難關卡">高難關卡</option><option value="限時活動">限時活動</option><option value="週期重置">週期重置</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">週期天數</label>
+                        <select id="tmCycleDays" class="w-full bg-[#07090e] border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                            <option value="0">單次</option><option value="7">7天</option><option value="14">14天</option><option value="30">30天</option>
+                        </select>
+                    </div>
+                </div>
+                <div><label class="block text-xs text-slate-300 mb-1">到期時間 *</label><input type="datetime-local" id="tmEndTime" required class="w-full bg-[#07090e] border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white"></div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('timerModal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm">取消</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-cyan-600 text-white text-sm font-bold">儲存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#0f1420] border border-slate-700 rounded-2xl w-full max-w-sm p-6 shadow-2xl space-y-4">
+            <h3 id="confirmTitle" class="text-base font-bold text-white">確認操作</h3>
+            <p id="confirmMsg" class="text-sm text-slate-300 leading-relaxed"></p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('confirmModal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm">取消</button>
+                <button id="confirmOkBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold">確認</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 容器 -->
+    <div id="toastContainer" class="fixed bottom-20 lg:bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== 核心 JavaScript (ESM + Firebase) ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+        // 硬編碼使用者專屬 Firebase 專案設定（可直接部署至 GitHub Pages / Netlify）
+        const firebaseConfig = {
+            apiKey: "AIzaSyATWKNvAYj6z1gSi4s1poFA_-3elYhsIus",
+            authDomain: "game-boost-manager.firebaseapp.com",
+            projectId: "game-boost-manager",
+            storageBucket: "game-boost-manager.firebasestorage.app",
+            messagingSenderId: "739330458620",
+            appId: "1:739330458620:web:a77b360c8cf6241f17a879"
+        };
+
+        const LOCAL_STORAGE_KEY = 'gbgm_v3_state_backup';
+        const ROOM_STORAGE_KEY = 'gbgm_v3_room_code';
+
+        // 工具：日期偏移
+        const daysFromNowStr = (d) => new Date(Date.now() + d * 86400000).toISOString().slice(0, 10);
+        const hoursFromNowIso = (h) => new Date(Date.now() + h * 3600000).toISOString();
+
+        // 預設台灣代肝豐富範例資料
+        function getDefaultState() {
+            return {
+                games: [
+                    {
+                        id: 'g_genshin', name: '原神', color: '#38bdf8', resetTime: '04:00', currencyName: '原石',
+                        services: [
+                            { id: 's_gs_1', name: '每日委託 + 清空樹脂', price: 45, unit: '天', type: 'daily' },
+                            { id: 's_gs_2', name: '深境螺旋 12 層滿星', price: 350, unit: '期', type: 'once' },
+                            { id: 's_gs_3', name: '幻想真境劇詩 滿花', price: 400, unit: '期', type: 'once' },
+                            { id: 's_gs_4', name: '大型限時活動全通', price: 250, unit: '個', type: 'once' }
+                        ]
+                    },
+                    {
+                        id: 'g_hsr', name: '崩壞：星穹鐵道', color: '#a78bfa', resetTime: '04:00', currencyName: '星瓊',
+                        services: [
+                            { id: 's_hsr_1', name: '每日實訓 + 清開拓力', price: 40, unit: '天', type: 'daily' },
+                            { id: 's_hsr_2', name: '混沌回憶 12 層滿星', price: 300, unit: '期', type: 'once' },
+                            { id: 's_hsr_3', name: '虛構敘事 / 末日幻影滿星', price: 300, unit: '期', type: 'once' }
+                        ]
+                    },
+                    {
+                        id: 'g_wuwa', name: '鳴潮', color: '#2dd4bf', resetTime: '04:00', currencyName: '星聲',
+                        services: [
+                            { id: 's_ww_1', name: '每日活躍 + 清結晶波片', price: 45, unit: '天', type: 'daily' },
+                            { id: 's_ww_2', name: '逆境深塔 30 星滿星', price: 400, unit: '期', type: 'once' },
+                            { id: 's_ww_3', name: '單區地圖 100% 探索', price: 600, unit: '區', type: 'once' }
+                        ]
+                    },
+                    {
+                        id: 'g_zzz', name: '絕區零', color: '#f472b6', resetTime: '04:00', currencyName: '菲林',
+                        services: [
+                            { id: 's_zzz_1', name: '每日活躍 + 清電量', price: 40, unit: '天', type: 'daily' },
+                            { id: 's_zzz_2', name: '式輿防衛戰全 S 評級', price: 350, unit: '期', type: 'once' }
+                        ]
+                    }
+                ],
+                clients: [
+                    { id: 'c_1', name: '小宇', contact: 'DC: yu_0812 / LINE: yu888', credit: '優良', notes: '固定包月大課長，付款超準時，可優先排單。', defaultTaboos: ['禁碰卡池', '不領信箱', '需隱身登入'] },
+                    { id: 'c_2', name: 'Chloe', contact: 'LINE: chloe_hsr', credit: '優良', notes: '常同時委託鐵道+原神，喜歡看詳細截圖回報。', defaultTaboos: ['禁碰卡池', '不回私訊'] },
+                    { id: 'c_3', name: '阿哲', contact: 'DC: zhe_wuwa', credit: '注意-易拖欠', notes: '上次尾款拖了3天，新單務必先收 50% 訂金！', defaultTaboos: ['保留金色聲骸'] },
+                    { id: 'c_4', name: '凱文', contact: 'DC: kevin_zzz', credit: '正常', notes: '新客戶，主要委託高難關卡與包週清體。', defaultTaboos: ['不領活動信件'] }
+                ],
+                orders: [
+                    {
+                        id: 'ord_1', clientId: 'c_1', clientName: '小宇', account: '亞服 801294851',
+                        gameId: 'g_genshin', status: '進行中', amount: 5200, paidDeposit: 2000, paidFinal: 3200,
+                        dueDate: daysFromNowStr(2),
+                        taboos: ['禁碰卡池', '不領信箱', '需隱身登入'],
+                        notes: '體力全刷獵人套，晚上8點後上號。',
+                        items: [
+                            { serviceId: 's_gs_1', name: '每日委託 + 清空樹脂', price: 45, unit: '天', qty: 30, type: 'daily', done: true },
+                            { serviceId: 's_gs_2', name: '深境螺旋 12 層滿星', price: 350, unit: '期', qty: 1, type: 'once', done: false }
+                        ],
+                        snapshots: [
+                            { date: new Date().toLocaleDateString('zh-TW'), before: 12800, after: 12960, beforeUrl: 'https://placehold.co/600x300/0f172a/38bdf8?text=Before+12800', afterUrl: 'https://placehold.co/600x300/0f172a/34d399?text=After+12960' }
+                        ]
+                    },
+                    {
+                        id: 'ord_2', clientId: 'c_2', clientName: 'Chloe', account: '亞服 809941203',
+                        gameId: 'g_hsr', status: '進行中', amount: 2400, paidDeposit: 1000, paidFinal: 0,
+                        dueDate: daysFromNowStr(1),
+                        taboos: ['禁碰卡池', '不回私訊'],
+                        notes: '混沌回憶記得打滿星，星瓊不要動。',
+                        items: [
+                            { serviceId: 's_hsr_1', name: '每日實訓 + 清開拓力', price: 40, unit: '天', qty: 30, type: 'daily', done: false },
+                            { serviceId: 's_hsr_2', name: '混沌回憶 12 層滿星', price: 300, unit: '期', qty: 1, type: 'once', done: true }
+                        ],
+                        snapshots: [
+                            { date: new Date().toLocaleDateString('zh-TW'), before: 8420, after: 8480, beforeUrl: '', afterUrl: '' }
+                        ]
+                    },
+                    {
+                        id: 'ord_3', clientId: 'c_3', clientName: '阿哲', account: '港澳台服 900481722',
+                        gameId: 'g_wuwa', status: '進行中', amount: 1600, paidDeposit: 800, paidFinal: 0,
+                        dueDate: daysFromNowStr(12),
+                        taboos: ['保留金色聲骸'],
+                        notes: '逆境深塔+探索，記得先確認尾款。',
+                        items: [
+                            { serviceId: 's_ww_2', name: '逆境深塔 30 星滿星', price: 400, unit: '期', qty: 1, type: 'once', done: false },
+                            { serviceId: 's_ww_3', name: '單區地圖 100% 探索', price: 600, unit: '區', qty: 2, type: 'once', done: false }
+                        ],
+                        snapshots: []
+                    },
+                    {
+                        id: 'ord_4', clientId: 'c_4', clientName: '凱文', account: '亞服 130049211',
+                        gameId: 'g_zzz', status: '已完成', amount: 1150, paidDeposit: 500, paidFinal: 650,
+                        dueDate: daysFromNowStr(-2),
+                        taboos: ['不領活動信件'],
+                        notes: '已完工結案。',
+                        items: [
+                            { serviceId: 's_zzz_1', name: '每日活躍 + 清電量', price: 40, unit: '天', qty: 20, type: 'daily', done: true },
+                            { serviceId: 's_zzz_2', name: '式輿防衛戰全 S 評級', price: 350, unit: '期', qty: 1, type: 'once', done: true }
+                        ],
+                        snapshots: []
+                    }
+                ],
+                timers: [
+                    { id: 'tm_1', gameId: 'g_genshin', name: '深境螺旋 結算重置', type: '高難關卡', endTime: hoursFromNowIso(26), cycleDays: 30 },
+                    { id: 'tm_2', gameId: 'g_hsr', name: '混沌回憶 結算倒數', type: '高難關卡', endTime: hoursFromNowIso(41), cycleDays: 14 },
+                    { id: 'tm_3', gameId: 'g_wuwa', name: '逆境深塔 結算重置', type: '高難關卡', endTime: hoursFromNowIso(98), cycleDays: 14 },
+                    { id: 'tm_4', gameId: 'g_zzz', name: '式輿防衛戰 劇變節點重置', type: '高難關卡', endTime: hoursFromNowIso(150), cycleDays: 14 }
+                ],
+                historyRevenue: [
+                    { month: '7月', paid: 14200, pending: 0 },
+                    { month: '8月', paid: 16800, pending: 0 },
+                    { month: '9月', paid: 15400, pending: 600 },
+                    { month: '10月', paid: 19500, pending: 800 },
+                    { month: '11月', paid: 22100, pending: 1200 }
+                ],
+                settings: {
+                    webhookUrl: '',
+                    reportPrefix: '🎮 【代肝每日進度回報】',
+                    reportSuffix: '今日託管已完成並安全登出，感謝老闆支持！🙏'
+                }
+            };
+        }
+
+        // ==================== 全域狀態與 Firebase 變數 ====================
+        let state = getDefaultState();
+        let currentTab = 'dashboard';
+        let selectedGameIdForPricing = state.games[0].id;
+        let quoteSelection = {};
+        let isPrivacyMode = false;
+        let currentBotCodeTab = 'discord';
+        let trendChartInst = null;
+        let shareChartInst = null;
+
+        // Firebase 狀態
+        let db = null, auth = null, currentUser = null;
+        let syncRoomCode = localStorage.getItem(ROOM_STORAGE_KEY) || 'studio-main';
+        let unsubscribeSnapshot = null;
+        let saveDebounceTimer = null;
+        let lastLocalUpdateAt = 0;
+
+        // ==================== 本機備份讀寫 ====================
+        function loadLocalBackup() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed.games) && parsed.games.length > 0 && Array.isArray(parsed.orders)) {
+                        state = parsed;
+                        selectedGameIdForPricing = state.games[0].id;
+                    }
+                }
+            } catch (e) {
+                console.warn('讀取本機備份失敗，改用預設資料：', e);
+            }
+        }
+
+        function saveLocalBackup() {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn('寫入本機備份失敗：', e);
+            }
+        }
+
+        // ==================== Firebase 初始化與即時同步 ====================
+        function setSyncIndicator(status, text, errorMsg = '') {
+            const dot = document.getElementById('syncStatusDot');
+            const label = document.getElementById('syncStatusText');
+            const badge = document.getElementById('syncRoomBadge');
+            const pathEl = document.getElementById('syncDocPathDisplay');
+            const errEl = document.getElementById('syncErrorDetail');
+
+            if (label) label.textContent = text;
+            if (badge) badge.textContent = `房間: ${syncRoomCode}`;
+            if (pathEl) pathEl.textContent = `gbgm_rooms/${syncRoomCode}`;
+
+            if (dot) {
+                if (status === 'synced') {
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400';
+                } else if (status === 'error') {
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 shadow-sm shadow-rose-500';
+                } else {
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+                }
+            }
+
+            if (errEl) {
+                if (errorMsg) {
+                    errEl.textContent = errorMsg;
+                    errEl.classList.remove('hidden');
+                } else {
+                    errEl.textContent = '';
+                    errEl.classList.add('hidden');
+                }
+            }
+        }
+
+        function diagnoseFirebaseError(err) {
+            const code = err?.code || '';
+            if (code === 'auth/admin-restricted-operation' || code === 'auth/operation-not-allowed') {
+                return '尚未在 Firebase Authentication 開啟「匿名 (Anonymous)」登入，目前自動降級為本機模式。';
+            }
+            if (code === 'permission-denied') {
+                return 'Firestore 權限不足，請確認規則已發布為 allow read, write: if request.auth != null;。';
+            }
+            if (code === 'unavailable' || !navigator.onLine) {
+                return '目前無網路連線，已切換為本機備份模式，恢復連線後將自動同步。';
+            }
+            return `連線異常 (${code || err?.message || '未知錯誤'})，已自動保留本機備份。`;
+        }
+
+        async function initFirebase() {
+            try {
+                setSyncIndicator('syncing', '連線中...');
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                const cred = await signInAnonymously(auth);
+                currentUser = cred.user;
+                const uidEl = document.getElementById('syncUserIdDisplay');
+                if (uidEl) uidEl.textContent = currentUser ? currentUser.uid : '未登入';
+
+                subscribeFirestore();
+            } catch (err) {
+                console.error('Firebase init error:', err);
+                const msg = diagnoseFirebaseError(err);
+                setSyncIndicator('error', '權限或連線錯誤', msg);
+                showToast(msg, 'error');
+            }
+        }
+
+        function getSyncDocRef() {
+            if (!db || !currentUser || !syncRoomCode) return null;
+            return doc(db, 'gbgm_rooms', syncRoomCode);
+        }
+
+        function subscribeFirestore() {
+            if (unsubscribeSnapshot) {
+                unsubscribeSnapshot();
+                unsubscribeSnapshot = null;
+            }
+            const ref = getSyncDocRef();
+            if (!ref) return;
+
+            setSyncIndicator('syncing', '同步中...');
+            unsubscribeSnapshot = onSnapshot(ref, (snap) => {
+                if (snap.exists() && snap.data().payload) {
+                    try {
+                        const data = snap.data();
+                        // 避免舊快照覆蓋剛剛本地尚未寫完的狀態
+                        if (data.updatedAt && data.updatedAt < lastLocalUpdateAt) return;
+                        const parsed = JSON.parse(data.payload);
+                        if (Array.isArray(parsed.games) && parsed.games.length > 0) {
+                            state = parsed;
+                            saveLocalBackup();
+                            loadSettingsToInputs();
+                            renderAll();
+                        }
+                    } catch (e) {
+                        console.error('解析雲端資料失敗：', e);
+                    }
+                } else {
+                    // 房間尚無資料時，主動將目前狀態上傳建立
+                    pushStateToCloud();
+                }
+                setSyncIndicator('synced', '雲端即時同步中');
+            }, (err) => {
+                console.error('Firestore listen error:', err);
+                const msg = diagnoseFirebaseError(err);
+                setSyncIndicator('error', '權限或連線錯誤', msg);
+                showToast(msg, 'error');
+            });
+        }
+
+        async function pushStateToCloud(showSuccessToast = false) {
+            const ref = getSyncDocRef();
+            if (!ref || !currentUser) {
+                setSyncIndicator('syncing', '本機模式');
+                if (showSuccessToast) showToast('目前為本機模式，無法寫入雲端', 'error');
+                return;
+            }
+            try {
+                setSyncIndicator('syncing', '同步中...');
+                lastLocalUpdateAt = Date.now();
+                await setDoc(ref, {
+                    payload: JSON.stringify(state),
+                    updatedAt: lastLocalUpdateAt
+                }, { merge: true });
+                setSyncIndicator('synced', '雲端即時同步中');
+                if (showSuccessToast) showToast('已手動同步最新資料至雲端！', 'success');
+            } catch (err) {
+                console.error('Firestore save error:', err);
+                const msg = diagnoseFirebaseError(err);
+                setSyncIndicator('error', '寫入失敗', msg);
+                showToast(msg, 'error');
+            }
+        }
+
+        // 自動防抖寫入 (500ms) + 立即寫入 localStorage 備份
+        function saveState() {
+            saveLocalBackup();
+            if (saveDebounceTimer) clearTimeout(saveDebounceTimer);
+            saveDebounceTimer = setTimeout(() => {
+                pushStateToCloud(false);
+            }, 500);
+        }
+
+        function manualSyncNow() {
+            if (saveDebounceTimer) clearTimeout(saveDebounceTimer);
+            saveLocalBackup();
+            if (!db || !currentUser) {
+                initFirebase();
+            } else {
+                pushStateToCloud(true);
+            }
+        }
+
+        function openSyncModal() {
+            document.getElementById('syncRoomInput').value = syncRoomCode;
+            document.getElementById('syncDocPathDisplay').textContent = `gbgm_rooms/${syncRoomCode}`;
+            document.getElementById('syncModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function applySyncRoom() {
+            const cleaned = document.getElementById('syncRoomInput').value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+            if (!cleaned) {
+                showToast('請輸入有效的英數字房間代碼', 'error');
+                return;
+            }
+            syncRoomCode = cleaned;
+            localStorage.setItem(ROOM_STORAGE_KEY, syncRoomCode);
+            closeModal('syncModal');
+            renderBotCodePreview();
+            if (db && currentUser) {
+                subscribeFirestore();
+                showToast(`已切換至同步房間：${syncRoomCode}`, 'success');
+            } else {
+                initFirebase();
+            }
+        }
+
+        // ==================== 隱私防窺模式 (老闆鍵 Alt+P) ====================
+        function togglePrivacyMode() {
+            isPrivacyMode = !isPrivacyMode;
+            document.body.classList.toggle('privacy-active', isPrivacyMode);
+            const btn = document.getElementById('privacyToggleBtn');
+            const text = document.getElementById('privacyBtnText');
+            if (isPrivacyMode) {
+                btn.className = 'px-3.5 py-1.5 rounded-xl bg-pink-600 hover:bg-pink-500 border border-pink-400 text-white text-xs font-bold transition flex items-center gap-2 shadow-lg shadow-pink-500/30';
+                text.textContent = '已打碼 (點擊解除)';
+                showToast('已開啟隱私防窺模式 (Alt+P 解除)', 'success');
+            } else {
+                btn.className = 'px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition flex items-center gap-2';
+                text.textContent = '防窺打碼';
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.altKey && e.key.toLowerCase() === 'p') {
+                e.preventDefault();
+                togglePrivacyMode();
+            }
+        });
+
+        // ==================== 導覽與初始化 ====================
+        function loadSettingsToInputs() {
+            document.getElementById('webhookUrlInput').value = state.settings?.webhookUrl || '';
+            document.getElementById('reportPrefixInput').value = state.settings?.reportPrefix || '';
+            document.getElementById('reportSuffixInput').value = state.settings?.reportSuffix || '';
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`view-${tab}`);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.className = btn.dataset.tab === tab
+                    ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition bg-gradient-to-r from-cyan-500/20 to-violet-500/20 text-cyan-300 border border-cyan-500/30'
+                    : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent';
+            });
+            document.querySelectorAll('.m-nav-btn').forEach(btn => {
+                btn.className = btn.dataset.tab === tab
+                    ? 'm-nav-btn flex flex-col items-center gap-0.5 p-1 text-[10px] font-bold text-cyan-400'
+                    : 'm-nav-btn flex flex-col items-center gap-0.5 p-1 text-[10px] font-medium text-slate-400';
+            });
+            if (tab === 'dashboard') renderCharts();
+            lucide.createIcons();
+        }
+
+        function getGameById(id) {
+            return state.games.find(g => g.id === id) || { id: 'unknown', name: '未知遊戲', color: '#94a3b8', resetTime: '04:00', currencyName: '貨幣', services: [] };
+        }
+
+        function getOrderPayInfo(o) {
+            const total = Number(o.amount) || 0;
+            const dep = Number(o.paidDeposit) || 0;
+            const fin = Number(o.paidFinal) || 0;
+            const paid = dep + fin;
+            const remain = Math.max(0, total - paid);
+            let label = '未付款';
+            if (remain === 0 && total > 0) label = '已結清';
+            else if (paid > 0) label = '已付訂金';
+            return { total, dep, fin, paid, remain, label };
+        }
+
+        function renderAll() {
+            populateDropdowns();
+            renderDashboard();
+            renderDailyBoard();
+            renderOrders();
+            renderClients();
+            renderGamesAndPricing();
+            renderTimers();
+            renderBotCodePreview();
+            lucide.createIcons();
+        }
+
+        function populateDropdowns() {
+            const gameOpts = `<option value="ALL">所有遊戲</option>` + state.games.map(g => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join('');
+            const pureOpts = state.games.map(g => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join('');
+            ['dailyGameFilter', 'orderGameFilter'].forEach(id => {
+                const el = document.getElementById(id);
+                const prev = el.value;
+                el.innerHTML = gameOpts;
+                if (state.games.some(g => g.id === prev) || prev === 'ALL') el.value = prev;
+            });
+            ['ordGameId', 'tmGameId'].forEach(id => {
+                const el = document.getElementById(id);
+                const prev = el.value;
+                el.innerHTML = pureOpts;
+                if (state.games.some(g => g.id === prev)) el.value = prev;
+            });
+            const cliSel = document.getElementById('ordClientSelect');
+            if (cliSel) {
+                cliSel.innerHTML = `<option value="">-- 手動輸入新客戶 --</option>` +
+                    (state.clients || []).map(c => `<option value="${c.id}">${escapeHtml(c.name)} (${escapeHtml(c.credit)})</option>`).join('');
+            }
+        }
+
+        // ==================== 1. 總覽儀表板 & Chart.js 財務報表 ====================
+        function renderDashboard() {
+            const activeOrders = state.orders.filter(o => o.status === '進行中');
+            let totalTasks = 0, doneTasks = 0, paidRev = 0, pendingRev = 0;
+
+            activeOrders.forEach(o => (o.items || []).forEach(it => { totalTasks++; if (it.done) doneTasks++; }));
+            state.orders.forEach(o => {
+                const p = getOrderPayInfo(o);
+                paidRev += p.paid;
+                pendingRev += p.remain;
+            });
+
+            const pct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
+            document.getElementById('statActiveOrders').textContent = activeOrders.length;
+            document.getElementById('statTotalOrders').textContent = `總計 ${state.orders.length} 筆委託`;
+            document.getElementById('statDailyTasks').textContent = `${doneTasks}/${totalTasks}`;
+            document.getElementById('statDailyPercent').textContent = `${pct}%`;
+            document.getElementById('statDailyBar').style.width = `${pct}%`;
+            document.getElementById('statPaidRevenue').textContent = `$${paidRev.toLocaleString()}`;
+            document.getElementById('statPendingRevenue').textContent = `$${pendingRev.toLocaleString()}`;
+
+            // 包月／包週即將到期 (<= 3 天)
+            const todayMs = new Date().setHours(0, 0, 0, 0);
+            const expiring = activeOrders.filter(o => {
+                if (!o.dueDate) return false;
+                const diffDays = Math.ceil((new Date(o.dueDate).setHours(0, 0, 0, 0) - todayMs) / 86400000);
+                return diffDays >= -1 && diffDays <= 3;
+            }).sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
+
+            const expContainer = document.getElementById('expiringOrdersContainer');
+            if (expiring.length === 0) {
+                expContainer.innerHTML = `<div class="col-span-full text-xs text-slate-500 py-4 text-center">未來 3 天內沒有即將到期的包月 / 包週訂單 ✨</div>`;
+            } else {
+                expContainer.innerHTML = expiring.map(o => {
+                    const g = getGameById(o.gameId);
+                    const diffDays = Math.ceil((new Date(o.dueDate).setHours(0, 0, 0, 0) - todayMs) / 86400000);
+                    const isTodayOrPast = diffDays <= 0;
+                    return `
+                        <div class="bg-[#07090e] border ${isTodayOrPast ? 'border-rose-500/60' : 'border-amber-500/50'} rounded-xl p-4 flex flex-col justify-between gap-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded" style="background:${g.color}20; color:${g.color}">${escapeHtml(g.name)}</span>
+                                <span class="text-xs font-extrabold ${isTodayOrPast ? 'text-rose-400' : 'text-amber-400'}">${diffDays <= 0 ? '今日到期' : `剩餘 ${diffDays} 天`}</span>
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold text-white sensitive">${escapeHtml(o.clientName)}</p>
+                                <p class="text-xs text-slate-400 mt-0.5">到期日：${o.dueDate}</p>
+                            </div>
+                            <button onclick="copyRenewalPitch('${o.id}')" class="w-full py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> 一鍵複製續約話術
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+            if (currentTab === 'dashboard') renderCharts();
+        }
+
+        function renderCharts() {
+            const ctx1 = document.getElementById('revenueTrendChart');
+            const ctx2 = document.getElementById('gameShareChart');
+            if (!ctx1 || !ctx2 || typeof Chart === 'undefined') return;
+
+            let curPaid = 0, curPending = 0;
+            state.orders.forEach(o => { const p = getOrderPayInfo(o); curPaid += p.paid; curPending += p.remain; });
+
+            const hist = state.historyRevenue || [];
+            const labels = [...hist.map(h => h.month), '本月'];
+            const paidData = [...hist.map(h => h.paid), curPaid];
+            const pendData = [...hist.map(h => h.pending), curPending];
+
+            if (trendChartInst) trendChartInst.destroy();
+            trendChartInst = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        { label: '實收金額', data: paidData, backgroundColor: 'rgba(6, 182, 212, 0.75)', borderRadius: 6 },
+                        { label: '待收尾款', data: pendData, backgroundColor: 'rgba(245, 158, 11, 0.75)', borderRadius: 6 }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+                    scales: {
+                        x: { stacked: true, ticks: { color: '#94a3b8' }, grid: { display: false } },
+                        y: { stacked: true, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(30,41,59,0.5)' } }
+                    }
+                }
+            });
+
+            // 各遊戲佔比
+            const gameMap = {};
+            state.orders.forEach(o => {
+                const g = getGameById(o.gameId);
+                if (!gameMap[g.name]) gameMap[g.name] = { amount: 0, color: g.color };
+                gameMap[g.name].amount += Number(o.amount) || 0;
+            });
+            const gNames = Object.keys(gameMap);
+            if (shareChartInst) shareChartInst.destroy();
+            shareChartInst = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: gNames,
+                    datasets: [{
+                        data: gNames.map(k => gameMap[k].amount),
+                        backgroundColor: gNames.map(k => gameMap[k].color),
+                        borderColor: '#0f1420', borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, cutout: '65%',
+                    plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1', font: { size: 11 }, padding: 12 } } }
+                }
+            });
+        }
+
+        function copyRenewalPitch(orderId) {
+            const o = state.orders.find(x => x.id === orderId);
+            if (!o) return;
+            const g = getGameById(o.gameId);
+            const txt = `哈囉 ${o.clientName} 老闆您好！👋\n提醒您本次【${g.name}】代肝委託即將於 ${o.dueDate} 到期囉～\n感謝這段時間的支持，若下個月繼續續約包月，老客戶直接享 95 折優惠並優先保留您的專屬排單時段！✨\n有需要續單隨時跟我說一聲即可安排，祝您抽卡歐氣滿滿！🎉`;
+            copyToClipboard(txt, '已複製客製化續約優惠話術！');
+        }
+
+        // ==================== 2. 每日代肝看板 (含禁忌標籤 & 資產快照) ====================
+        function renderDailyBoard() {
+            const gameFilter = document.getElementById('dailyGameFilter').value;
+            const list = state.orders.filter(o => o.status === '進行中' && (gameFilter === 'ALL' || o.gameId === gameFilter));
+            const container = document.getElementById('dailyBoardContainer');
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-10 text-center text-slate-400 text-sm">目前沒有進行中的代肝訂單</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(o => {
+                const g = getGameById(o.gameId);
+                const items = o.items || [];
+                const doneCount = items.filter(i => i.done).length;
+                const allDone = items.length > 0 && doneCount === items.length;
+                const lastSnap = (o.snapshots && o.snapshots.length > 0) ? o.snapshots[0] : null;
+                const diff = lastSnap ? (lastSnap.after - lastSnap.before) : null;
+
+                return `
+                    <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4 ${allDone ? 'border-emerald-500/50' : 'hover:border-cyan-500/40'} transition">
+                        <div class="space-y-3">
+                            <!-- 遊戲與進度 -->
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-lg" style="background:${g.color}20; color:${g.color}; border:1px solid ${g.color}40">${escapeHtml(g.name)}</span>
+                                ${allDone
+                                    ? `<span class="text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">全部完成</span>`
+                                    : `<span class="text-xs text-slate-400 bg-slate-800 px-2.5 py-0.5 rounded-full">${doneCount}/${items.length}</span>`
+                                }
+                            </div>
+
+                            <!-- 客戶禁忌紅字標籤 -->
+                            ${(o.taboos && o.taboos.length > 0) ? `
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${o.taboos.map(tb => `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/40 flex items-center gap-1"><i data-lucide="shield-alert" class="w-3 h-3"></i>${escapeHtml(tb)}</span>`).join('')}
+                                </div>
+                            ` : ''}
+
+                            <div>
+                                <h3 class="text-base font-bold text-white sensitive">${escapeHtml(o.clientName)}</h3>
+                                <p class="text-xs text-slate-400 font-mono mt-0.5 sensitive">${escapeHtml(o.account)}</p>
+                            </div>
+
+                            <!-- 委託細項清單 -->
+                            <div class="space-y-1.5">
+                                ${items.map((it, idx) => `
+                                    <label class="flex items-center justify-between gap-2 p-2 rounded-xl cursor-pointer border border-slate-800/80 ${it.done ? 'bg-emerald-500/10 text-slate-400 line-through' : 'bg-[#07090e] hover:bg-slate-800/60 text-slate-200'}">
+                                        <div class="flex items-center gap-2.5 min-w-0">
+                                            <input type="checkbox" ${it.done ? 'checked' : ''} onchange="toggleOrderItem('${o.id}', ${idx})" class="w-4 h-4 accent-cyan-500 cursor-pointer shrink-0">
+                                            <span class="text-xs truncate">${escapeHtml(it.name)} ${it.qty > 1 ? `×${it.qty}` : ''}</span>
+                                        </div>
+                                        <span class="text-[10px] px-1.5 py-0.5 rounded shrink-0 ${it.type === 'daily' ? 'bg-cyan-500/15 text-cyan-300' : 'bg-violet-500/15 text-violet-300'}">${it.type === 'daily' ? '每日' : '單次'}</span>
+                                    </label>
+                                `).join('')}
+                            </div>
+
+                            <!-- 上號前後資產快照區塊 -->
+                            <div class="bg-[#07090e] border ${diff !== null && diff < 0 ? 'border-rose-500/60' : 'border-slate-800'} rounded-xl p-3 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] font-bold text-slate-300 flex items-center gap-1.5">
+                                        <i data-lucide="camera" class="w-3.5 h-3.5 text-cyan-400"></i> ${escapeHtml(g.currencyName || '資源')}快照
+                                    </span>
+                                    <button onclick="openSnapshotModal('${o.id}')" class="text-[11px] text-cyan-400 hover:text-cyan-300 font-semibold">記錄 / 歷史</button>
+                                </div>
+                                ${lastSnap ? `
+                                    <div class="flex items-center justify-between text-xs font-mono">
+                                        <span class="text-slate-400">${lastSnap.before} → <strong class="text-white">${lastSnap.after}</strong></span>
+                                        <span class="font-extrabold px-1.5 py-0.5 rounded ${diff >= 0 ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/20 text-rose-400 animate-pulse'}">
+                                            ${diff >= 0 ? `+${diff}` : `${diff} ⚠️ 疑誤花`}
+                                        </span>
+                                    </div>
+                                    ${(lastSnap.beforeUrl || lastSnap.afterUrl) ? `
+                                        <div class="flex gap-2 text-[10px] sensitive">
+                                            ${lastSnap.beforeUrl ? `<a href="${escapeHtml(lastSnap.beforeUrl)}" target="_blank" class="text-cyan-400 underline">上號前截圖</a>` : ''}
+                                            ${lastSnap.afterUrl ? `<a href="${escapeHtml(lastSnap.afterUrl)}" target="_blank" class="text-emerald-400 underline">下號後截圖</a>` : ''}
+                                        </div>
+                                    ` : ''}
+                                ` : `<p class="text-[11px] text-slate-500">今日尚未記錄上號前後資源數值</p>`}
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800/80">
+                            <button onclick="copyOrderReport('${o.id}')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> 複製回報
+                            </button>
+                            <button onclick="pushOrderReportToDiscord('${o.id}')" class="py-2 rounded-xl bg-indigo-600/25 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/30 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="send" class="w-3.5 h-3.5"></i> 發送 DC
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function toggleOrderItem(orderId, itemIdx) {
+            const ord = state.orders.find(o => o.id === orderId);
+            if (!ord || !ord.items[itemIdx]) return;
+            ord.items[itemIdx].done = !ord.items[itemIdx].done;
+            saveState();
+            renderDashboard();
+            renderDailyBoard();
+            renderOrders();
+        }
+
+        // 資產快照 Modal
+        function openSnapshotModal(orderId) {
+            const o = state.orders.find(x => x.id === orderId);
+            if (!o) return;
+            const g = getGameById(o.gameId);
+            const curName = g.currencyName || '資源';
+            document.getElementById('snapOrderId').value = o.id;
+            document.getElementById('snapModalTitle').innerHTML = `<i data-lucide="camera" class="w-4 h-4 text-cyan-400"></i> ${escapeHtml(o.clientName)} — ${escapeHtml(curName)}資產快照`;
+            document.getElementById('snapBeforeLabel').textContent = `上號前 (${curName}) *`;
+            document.getElementById('snapAfterLabel').textContent = `下號後 (${curName}) *`;
+            const last = o.snapshots?.[0];
+            document.getElementById('snapBefore').value = last ? last.after : '';
+            document.getElementById('snapAfter').value = '';
+            document.getElementById('snapBeforeUrl').value = '';
+            document.getElementById('snapAfterUrl').value = '';
+            previewSnapDiff();
+
+            const histEl = document.getElementById('snapHistoryList');
+            if (!o.snapshots || o.snapshots.length === 0) {
+                histEl.innerHTML = `<p class="text-slate-500">尚無歷史紀錄</p>`;
+            } else {
+                histEl.innerHTML = o.snapshots.map(s => {
+                    const d = s.after - s.before;
+                    return `<div class="flex justify-between items-center bg-[#07090e] px-3 py-1.5 rounded-lg border border-slate-800">
+                        <span class="text-slate-400">${s.date}</span>
+                        <span class="font-mono text-slate-200">${s.before} → ${s.after}</span>
+                        <span class="font-mono font-bold ${d >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${d >= 0 ? '+' + d : d}</span>
+                    </div>`;
+                }).join('');
+            }
+            document.getElementById('snapshotModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function previewSnapDiff() {
+            const b = Number(document.getElementById('snapBefore').value);
+            const a = Number(document.getElementById('snapAfter').value);
+            const el = document.getElementById('snapDiffPreview');
+            if (document.getElementById('snapBefore').value === '' || document.getElementById('snapAfter').value === '') {
+                el.className = 'p-3 rounded-xl bg-[#07090e] border border-slate-800 text-xs font-bold text-center text-slate-400';
+                el.textContent = '請輸入上號前後數值以自動計算差額';
+                return;
+            }
+            const diff = a - b;
+            if (diff < 0) {
+                el.className = 'p-3 rounded-xl bg-rose-500/20 border border-rose-500/50 text-xs font-extrabold text-center text-rose-300';
+                el.textContent = `⚠️ 警告：資源減少 ${diff}！請立即確認是否誤花或抽卡！`;
+            } else {
+                el.className = 'p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs font-extrabold text-center text-emerald-300';
+                el.textContent = `✅ 資源安全增加：+${diff}`;
+            }
+        }
+
+        function saveSnapshot(e) {
+            e.preventDefault();
+            const o = state.orders.find(x => x.id === document.getElementById('snapOrderId').value);
+            if (!o) return;
+            const before = Number(document.getElementById('snapBefore').value) || 0;
+            const after = Number(document.getElementById('snapAfter').value) || 0;
+            if (!o.snapshots) o.snapshots = [];
+            o.snapshots.unshift({
+                date: new Date().toLocaleDateString('zh-TW'),
+                before, after,
+                beforeUrl: document.getElementById('snapBeforeUrl').value.trim(),
+                afterUrl: document.getElementById('snapAfterUrl').value.trim()
+            });
+            saveState();
+            closeModal('snapshotModal');
+            renderDailyBoard();
+            showToast(after < before ? '已儲存快照（⚠️ 注意資源減少）' : '資產快照已儲存！', after < before ? 'error' : 'success');
+        }
+
+        function buildOrderReportText(orderId) {
+            const o = state.orders.find(x => x.id === orderId);
+            if (!o) return '';
+            const g = getGameById(o.gameId);
+            const today = new Date().toLocaleDateString('zh-TW');
+            const prefix = state.settings?.reportPrefix || '🎮 【代肝每日進度回報】';
+            const suffix = state.settings?.reportSuffix || '今日託管已完成並安全登出，感謝老闆支持！🙏';
+
+            let txt = `${prefix} ${today}\n👤 客戶：${o.clientName} (${o.account})\n🕹️ 遊戲：${g.name}\n──────────────\n`;
+            (o.items || []).forEach(it => { txt += `${it.done ? '✅' : '⬜'} ${it.name}${it.qty > 1 ? ` (×${it.qty})` : ''}\n`; });
+
+            const snap = o.snapshots?.[0];
+            if (snap) {
+                const diff = snap.after - snap.before;
+                txt += `──────────────\n💎 ${g.currencyName || '資源'}快照驗證：${snap.before} → ${snap.after} (${diff >= 0 ? '+' + diff : diff})\n`;
+                if (snap.afterUrl) txt += `📸 下號截圖：${snap.afterUrl}\n`;
+            }
+            txt += `──────────────\n${suffix}`;
+            return txt;
+        }
+
+        function copyOrderReport(id) { copyToClipboard(buildOrderReportText(id), '已複製含資產快照的回報文案！'); }
+        async function pushOrderReportToDiscord(id) { await sendDiscordMessage(buildOrderReportText(id), '已推送訂單回報至 Discord！'); }
+
+        // ==================== 3. 訂單與拆帳管理 ====================
+        function renderOrders() {
+            const q = document.getElementById('orderSearch').value.trim().toLowerCase();
+            const gFilter = document.getElementById('orderGameFilter').value;
+            const sFilter = document.getElementById('orderStatusFilter').value;
+
+            const filtered = state.orders.filter(o => {
+                const mGame = gFilter === 'ALL' || o.gameId === gFilter;
+                const mStatus = sFilter === 'ALL' || o.status === sFilter;
+                const mKey = !q || o.clientName.toLowerCase().includes(q) || o.account.toLowerCase().includes(q) || (o.notes || '').toLowerCase().includes(q);
+                return mGame && mStatus && mKey;
+            });
+
+            const container = document.getElementById('ordersListContainer');
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="glass-card rounded-2xl p-10 text-center text-slate-400 text-sm">找不到符合條件的訂單</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(o => {
+                const g = getGameById(o.gameId);
+                const p = getOrderPayInfo(o);
+                const items = o.items || [];
+                const pct = items.length > 0 ? Math.round((items.filter(i => i.done).length / items.length) * 100) : 0;
+                const payBadge = p.label === '已結清' ? 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30' : (p.label === '已付訂金' ? 'text-amber-400 bg-amber-500/15 border-amber-500/30' : 'text-rose-400 bg-rose-500/15 border-rose-500/30');
+
+                return `
+                    <div class="glass-card rounded-2xl p-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+                        <div class="space-y-2 flex-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-lg" style="background:${g.color}20; color:${g.color}; border:1px solid ${g.color}40">${escapeHtml(g.name)}</span>
+                                <span class="text-xs px-2.5 py-0.5 rounded-lg bg-slate-800 text-slate-200 border border-slate-700">${escapeHtml(o.status)}</span>
+                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-lg border ${payBadge}">${p.label}</span>
+                                ${o.dueDate ? `<span class="text-[11px] text-slate-400">到期：${o.dueDate}</span>` : ''}
+                            </div>
+                            <div class="flex flex-wrap items-baseline gap-x-3">
+                                <h3 class="text-base font-bold text-white sensitive">${escapeHtml(o.clientName)}</h3>
+                                <span class="text-xs text-slate-400 font-mono sensitive">${escapeHtml(o.account)}</span>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${items.map((it, idx) => `
+                                    <button onclick="toggleOrderItem('${o.id}', ${idx})" class="text-[11px] px-2 py-0.5 rounded-lg border transition ${it.done ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 line-through' : 'bg-[#07090e] border-slate-700 text-slate-300 hover:border-cyan-500'}">
+                                        ${it.done ? '✓' : '○'} ${escapeHtml(it.name)}${it.qty > 1 ? ` ×${it.qty}` : ''}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- 訂金 / 尾款拆帳摘要 -->
+                        <div class="bg-[#07090e] border border-slate-800 rounded-xl p-3 xl:w-64 space-y-1.5 text-xs sensitive">
+                            <div class="flex justify-between"><span class="text-slate-400">訂單總額</span><span class="font-bold text-white">NT$ ${p.total.toLocaleString()}</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">已收 (訂金/尾款)</span><span class="font-bold text-emerald-400">NT$ ${p.paid.toLocaleString()}</span></div>
+                            <div class="flex justify-between border-t border-slate-800 pt-1"><span class="text-amber-400 font-semibold">待收尾款</span><span class="font-extrabold text-amber-400">NT$ ${p.remain.toLocaleString()}</span></div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center xl:flex-col xl:items-end gap-2">
+                            <div class="flex gap-1.5">
+                                ${p.paid === 0 ? `<button onclick="quickPay('${o.id}', 'deposit')" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-bold transition">一鍵收訂金(50%)</button>` : ''}
+                                ${p.remain > 0 ? `<button onclick="quickPay('${o.id}', 'final')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-bold transition">一鍵結清尾款</button>` : ''}
+                            </div>
+                            <div class="flex gap-1.5">
+                                <button onclick="openOrderModal('${o.id}')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-600/20 text-slate-200 hover:text-cyan-300 text-xs font-medium transition">編輯</button>
+                                <button onclick="openConfirmModal('deleteOrder', '${o.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-600/20 text-slate-400 hover:text-rose-400 text-xs transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function quickPay(orderId, mode) {
+            const o = state.orders.find(x => x.id === orderId);
+            if (!o) return;
+            const total = Number(o.amount) || 0;
+            if (mode === 'deposit') {
+                o.paidDeposit = Math.round(total * 0.5);
+                showToast(`已記錄收取 50% 訂金 (NT$ ${o.paidDeposit.toLocaleString()})`, 'success');
+            } else {
+                o.paidFinal = Math.max(0, total - (Number(o.paidDeposit) || 0));
+                showToast('已結清尾款！', 'success');
+            }
+            saveState();
+            renderAll();
+        }
+
+        let modalTempItems = [];
+        function openOrderModal(orderId = null, prefill = null) {
+            document.getElementById('orderForm').reset();
+            if (orderId) {
+                const o = state.orders.find(x => x.id === orderId);
+                if (!o) return;
+                document.getElementById('orderModalTitle').textContent = '編輯代肝訂單';
+                document.getElementById('ordId').value = o.id;
+                document.getElementById('ordClientSelect').value = o.clientId || '';
+                document.getElementById('ordClient').value = o.clientName;
+                document.getElementById('ordAccount').value = o.account;
+                document.getElementById('ordGameId').value = o.gameId;
+                document.getElementById('ordStatus').value = o.status;
+                document.getElementById('ordAmount').value = o.amount;
+                document.getElementById('ordPaidDeposit').value = o.paidDeposit || 0;
+                document.getElementById('ordPaidFinal').value = o.paidFinal || 0;
+                document.getElementById('ordDueDate').value = o.dueDate || '';
+                document.getElementById('ordTaboos').value = (o.taboos || []).join(', ');
+                document.getElementById('ordNotes').value = o.notes || '';
+                modalTempItems = JSON.parse(JSON.stringify(o.items || []));
+            } else {
+                document.getElementById('orderModalTitle').textContent = '新增代肝訂單';
+                document.getElementById('ordId').value = '';
+                document.getElementById('ordGameId').value = prefill ? prefill.gameId : (state.games[0]?.id || '');
+                document.getElementById('ordAmount').value = prefill ? prefill.amount : 0;
+                document.getElementById('ordPaidDeposit').value = 0;
+                document.getElementById('ordPaidFinal').value = 0;
+                modalTempItems = prefill ? JSON.parse(JSON.stringify(prefill.items)) : [];
+            }
+            renderOrderModalServices();
+            document.getElementById('orderModal').classList.remove('hidden');
+        }
+
+        function onOrderClientSelect() {
+            const cid = document.getElementById('ordClientSelect').value;
+            const c = (state.clients || []).find(x => x.id === cid);
+            if (c) {
+                document.getElementById('ordClient').value = c.name;
+                document.getElementById('ordTaboos').value = (c.defaultTaboos || []).join(', ');
+            }
+        }
+
+        function renderOrderModalServices() {
+            const game = getGameById(document.getElementById('ordGameId').value);
+            const container = document.getElementById('ordServicesCheckboxes');
+            if (!game.services?.length) {
+                container.innerHTML = `<p class="text-xs text-slate-500">此遊戲尚無委託細項</p>`;
+                return;
+            }
+            container.innerHTML = game.services.map(s => {
+                const ex = modalTempItems.find(x => x.serviceId === s.id);
+                return `
+                    <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#0f1420] border ${ex ? 'border-cyan-500/50' : 'border-slate-800'}">
+                        <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
+                            <input type="checkbox" class="ord-srv-chk w-4 h-4 accent-cyan-500" data-srvid="${s.id}" ${ex ? 'checked' : ''} onchange="recalcOrderModalAmount()">
+                            <span class="text-xs text-white truncate">${escapeHtml(s.name)}</span>
+                            <span class="text-[10px] text-cyan-400 shrink-0">$${s.price}/${escapeHtml(s.unit)}</span>
+                        </label>
+                        <input type="number" min="1" value="${ex ? ex.qty : 1}" class="ord-srv-qty w-12 bg-[#07090e] border border-slate-700 rounded px-1.5 py-0.5 text-xs text-white text-center" data-srvid="${s.id}" oninput="recalcOrderModalAmount()">
+                    </div>
+                `;
+            }).join('');
+            recalcOrderModalAmount(false);
+        }
+
+        function recalcOrderModalAmount(overwrite = true) {
+            const game = getGameById(document.getElementById('ordGameId').value);
+            let sum = 0;
+            document.querySelectorAll('.ord-srv-chk').forEach(chk => {
+                if (chk.checked) {
+                    const srv = game.services.find(s => s.id === chk.dataset.srvid);
+                    const qty = Math.max(1, Number(document.querySelector(`.ord-srv-qty[data-srvid="${chk.dataset.srvid}"]`)?.value) || 1);
+                    if (srv) sum += srv.price * qty;
+                }
+            });
+            document.getElementById('ordAutoSumLabel').textContent = `系統試算：NT$ ${sum.toLocaleString()}`;
+            if (overwrite) document.getElementById('ordAmount').value = sum;
+        }
+
+        function saveOrder(e) {
+            e.preventDefault();
+            const id = document.getElementById('ordId').value;
+            const gameId = document.getElementById('ordGameId').value;
+            const game = getGameById(gameId);
+            const selectedItems = [];
+            document.querySelectorAll('.ord-srv-chk').forEach(chk => {
+                if (chk.checked) {
+                    const srv = game.services.find(s => s.id === chk.dataset.srvid);
+                    const qty = Math.max(1, Number(document.querySelector(`.ord-srv-qty[data-srvid="${chk.dataset.srvid}"]`)?.value) || 1);
+                    const prev = modalTempItems.find(x => x.serviceId === srv.id);
+                    if (srv) selectedItems.push({ serviceId: srv.id, name: srv.name, price: srv.price, unit: srv.unit, qty, type: srv.type, done: prev ? prev.done : false });
+                }
+            });
+
+            const taboos = document.getElementById('ordTaboos').value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+            const payload = {
+                clientId: document.getElementById('ordClientSelect').value || '',
+                clientName: document.getElementById('ordClient').value.trim(),
+                account: document.getElementById('ordAccount').value.trim(),
+                gameId,
+                status: document.getElementById('ordStatus').value,
+                amount: Number(document.getElementById('ordAmount').value) || 0,
+                paidDeposit: Number(document.getElementById('ordPaidDeposit').value) || 0,
+                paidFinal: Number(document.getElementById('ordPaidFinal').value) || 0,
+                dueDate: document.getElementById('ordDueDate').value,
+                taboos,
+                notes: document.getElementById('ordNotes').value.trim(),
+                items: selectedItems
+            };
+
+            if (id) {
+                const idx = state.orders.findIndex(o => o.id === id);
+                if (idx !== -1) state.orders[idx] = { ...state.orders[idx], ...payload };
+                showToast('訂單已更新！', 'success');
+            } else {
+                state.orders.unshift({ id: 'ord_' + Date.now(), snapshots: [], ...payload });
+                showToast('已建立新訂單！', 'success');
+            }
+            saveState(); closeModal('orderModal'); renderAll();
+        }
+
+        // ==================== 4. 客戶經營管理 (CRM) ====================
+        function renderClients() {
+            const container = document.getElementById('clientsContainer');
+            if (!state.clients?.length) {
+                container.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-10 text-center text-slate-400 text-sm">尚無客戶檔案</div>`;
+                return;
+            }
+
+            container.innerHTML = state.clients.map(c => {
+                const cOrders = state.orders.filter(o => o.clientId === c.id || o.clientName === c.name);
+                let totalSpent = 0, totalRemain = 0;
+                cOrders.forEach(o => { const p = getOrderPayInfo(o); totalSpent += p.total; totalRemain += p.remain; });
+
+                const tier = totalSpent >= 5000
+                    ? { label: 'VIP 鑽石客', cls: 'bg-pink-500/20 text-pink-300 border-pink-500/40' }
+                    : (totalSpent >= 2000 ? { label: '老客戶', cls: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40' } : { label: '一般客戶', cls: 'bg-slate-800 text-slate-300 border-slate-700' });
+
+                const creditCls = c.credit === '優良' ? 'text-emerald-400' : (c.credit === '正常' ? 'text-slate-300' : 'text-rose-400 font-extrabold');
+
+                return `
+                    <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4 ${c.credit.includes('注意') || c.credit === '黑名單' ? 'border-rose-500/40' : ''}">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${tier.cls}">${tier.label}</span>
+                                <span class="text-xs ${creditCls}">信用：${escapeHtml(c.credit)}</span>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-extrabold text-white sensitive">${escapeHtml(c.name)}</h3>
+                                <p class="text-xs text-slate-400 font-mono mt-0.5 sensitive">${escapeHtml(c.contact || '未填寫聯絡方式')}</p>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 bg-[#07090e] p-3 rounded-xl border border-slate-800 text-center sensitive">
+                                <div><p class="text-[10px] text-slate-500">歷史訂單</p><p class="text-sm font-bold text-white">${cOrders.length} 筆</p></div>
+                                <div><p class="text-[10px] text-slate-500">累計消費</p><p class="text-sm font-bold text-cyan-400">$${totalSpent.toLocaleString()}</p></div>
+                                <div><p class="text-[10px] text-slate-500">待收尾款</p><p class="text-sm font-bold ${totalRemain > 0 ? 'text-amber-400' : 'text-slate-400'}">$${totalRemain.toLocaleString()}</p></div>
+                            </div>
+                            ${(c.defaultTaboos?.length) ? `
+                                <div class="flex flex-wrap gap-1">
+                                    ${c.defaultTaboos.map(tb => `<span class="text-[10px] px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">${escapeHtml(tb)}</span>`).join('')}
+                                </div>
+                            ` : ''}
+                            ${c.notes ? `<p class="text-xs text-slate-400 bg-slate-900/60 p-2.5 rounded-xl border border-slate-800 sensitive">${escapeHtml(c.notes)}</p>` : ''}
+                        </div>
+                        <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+                            <button onclick="openClientModal('${c.id}')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-600/20 text-slate-200 hover:text-cyan-300 text-xs font-medium">編輯檔案</button>
+                            <button onclick="openConfirmModal('deleteClient', '${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-600/20 text-slate-400 hover:text-rose-400 text-xs"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function openClientModal(id = null) {
+            if (id) {
+                const c = state.clients.find(x => x.id === id);
+                if (!c) return;
+                document.getElementById('clientModalTitle').textContent = '編輯客戶檔案';
+                document.getElementById('cliId').value = c.id;
+                document.getElementById('cliName').value = c.name;
+                document.getElementById('cliContact').value = c.contact || '';
+                document.getElementById('cliCredit').value = c.credit || '正常';
+                document.getElementById('cliTaboos').value = (c.defaultTaboos || []).join(', ');
+                document.getElementById('cliNotes').value = c.notes || '';
+            } else {
+                document.getElementById('clientModalTitle').textContent = '新增客戶檔案';
+                document.getElementById('cliId').value = '';
+                document.getElementById('cliName').value = '';
+                document.getElementById('cliContact').value = '';
+                document.getElementById('cliCredit').value = '正常';
+                document.getElementById('cliTaboos').value = '';
+                document.getElementById('cliNotes').value = '';
+            }
+            document.getElementById('clientModal').classList.remove('hidden');
+        }
+
+        function saveClient(e) {
+            e.preventDefault();
+            const id = document.getElementById('cliId').value;
+            const payload = {
+                name: document.getElementById('cliName').value.trim(),
+                contact: document.getElementById('cliContact').value.trim(),
+                credit: document.getElementById('cliCredit').value,
+                defaultTaboos: document.getElementById('cliTaboos').value.split(/[,，]/).map(s => s.trim()).filter(Boolean),
+                notes: document.getElementById('cliNotes').value.trim()
+            };
+            if (!state.clients) state.clients = [];
+            if (id) {
+                const idx = state.clients.findIndex(x => x.id === id);
+                if (idx !== -1) state.clients[idx] = { ...state.clients[idx], ...payload };
+            } else {
+                state.clients.push({ id: 'c_' + Date.now(), ...payload });
+            }
+            saveState(); closeModal('clientModal'); renderAll();
+            showToast('客戶檔案已儲存！', 'success');
+        }
+
+        // ==================== 5. 遊戲與價目表 ====================
+        function renderGamesAndPricing() {
+            const gContainer = document.getElementById('gamesListContainer');
+            if (!state.games.some(g => g.id === selectedGameIdForPricing)) selectedGameIdForPricing = state.games[0]?.id || null;
+
+            gContainer.innerHTML = state.games.map(g => {
+                const active = g.id === selectedGameIdForPricing;
+                return `
+                    <div onclick="selectGameForPricing('${g.id}')" class="p-3.5 rounded-xl border cursor-pointer transition flex items-center justify-between ${active ? 'bg-cyan-500/10 border-cyan-500/50' : 'glass-card hover:border-slate-600'}">
+                        <div class="flex items-center gap-3">
+                            <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:${g.color}"></span>
+                            <div>
+                                <p class="text-sm font-bold text-white">${escapeHtml(g.name)}</p>
+                                <p class="text-[11px] text-slate-400">貨幣：${escapeHtml(g.currencyName || '資源')} • ${g.services.length} 項</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                            <button onclick="openGameModal('${g.id}')" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-cyan-400"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="openConfirmModal('deleteGame', '${g.id}')" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-rose-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const game = getGameById(selectedGameIdForPricing);
+            document.getElementById('selectedGamePricingTitle').innerHTML = `<span style="color:${game.color}">${escapeHtml(game.name)}</span> — 專屬價目表`;
+            const sContainer = document.getElementById('gameServicesContainer');
+            sContainer.innerHTML = (game.services || []).map(s => {
+                const q = quoteSelection[s.id] || { checked: false, qty: 1 };
+                return `
+                    <div class="bg-[#07090e] border ${q.checked ? 'border-cyan-500/50' : 'border-slate-800'} rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-center gap-3 flex-1">
+                            <input type="checkbox" ${q.checked ? 'checked' : ''} onchange="toggleQuoteService('${s.id}', this.checked)" class="w-4 h-4 accent-cyan-500">
+                            <div>
+                                <p class="text-sm font-semibold text-white">${escapeHtml(s.name)}</p>
+                                <span class="text-xs font-bold text-cyan-400">NT$ ${s.price} / ${escapeHtml(s.unit)}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="number" min="1" value="${q.qty}" oninput="setQuoteQty('${s.id}', this.value)" class="w-12 bg-[#0f1420] border border-slate-700 rounded-lg py-1 text-xs text-white text-center">
+                            <button onclick="openServiceModal('${s.id}')" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-cyan-400"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="deleteService('${s.id}')" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-rose-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    </div>
+                `;
+            }).join('') || `<p class="text-xs text-slate-500 text-center py-4">尚無委託細項</p>`;
+            updateQuickQuote();
+            lucide.createIcons();
+        }
+
+        function selectGameForPricing(id) { selectedGameIdForPricing = id; quoteSelection = {}; renderGamesAndPricing(); }
+        function toggleQuoteService(id, chk) { if (!quoteSelection[id]) quoteSelection[id] = { checked: false, qty: 1 }; quoteSelection[id].checked = chk; renderGamesAndPricing(); }
+        function setQuoteQty(id, val) { if (!quoteSelection[id]) quoteSelection[id] = { checked: true, qty: 1 }; quoteSelection[id].qty = Math.max(1, Number(val) || 1); quoteSelection[id].checked = true; updateQuickQuote(); }
+
+        function updateQuickQuote() {
+            const game = getGameById(selectedGameIdForPricing);
+            const disc = Number(document.getElementById('quoteDiscount').value) || 1;
+            let sub = 0; const lines = [];
+            (game.services || []).forEach(s => {
+                const q = quoteSelection[s.id];
+                if (q?.checked) { const amt = s.price * q.qty; sub += amt; lines.push(`▫️ ${s.name} ($${s.price}/${s.unit} × ${q.qty}) = $${amt.toLocaleString()}`); }
+            });
+            const total = Math.round(sub * disc);
+            document.getElementById('quoteSub').textContent = `NT$ ${sub.toLocaleString()}`;
+            document.getElementById('quoteDisc').textContent = `- NT$ ${(sub - total).toLocaleString()}`;
+            document.getElementById('quoteGrandTotal').textContent = `NT$ ${total.toLocaleString()}`;
+            document.getElementById('quotePreviewBox').value = `✨ 【${game.name} 代肝報價單】\n──────────────\n${lines.length ? lines.join('\n') : '(請勾選項目)'}\n──────────────\n💰 總計：NT$ ${total.toLocaleString()}`;
+        }
+
+        function copyQuickQuote() { copyToClipboard(document.getElementById('quotePreviewBox').value, '報價單已複製！'); }
+        function convertQuoteToOrder() {
+            const game = getGameById(selectedGameIdForPricing);
+            const disc = Number(document.getElementById('quoteDiscount').value) || 1;
+            const items = []; let sub = 0;
+            (game.services || []).forEach(s => {
+                const q = quoteSelection[s.id];
+                if (q?.checked) { sub += s.price * q.qty; items.push({ serviceId: s.id, name: s.name, price: s.price, unit: s.unit, qty: q.qty, type: s.type, done: false }); }
+            });
+            if (!items.length) return showToast('請先勾選至少一項服務', 'error');
+            openOrderModal(null, { gameId: game.id, items, amount: Math.round(sub * disc) });
+        }
+
+        function openGameModal(id = null) {
+            if (id) {
+                const g = getGameById(id);
+                document.getElementById('gameModalTitle').textContent = '編輯遊戲';
+                document.getElementById('gmId').value = g.id; document.getElementById('gmName').value = g.name;
+                document.getElementById('gmCurrency').value = g.currencyName || '原石'; document.getElementById('gmColor').value = g.color; document.getElementById('gmResetTime').value = g.resetTime;
+            } else {
+                document.getElementById('gameModalTitle').textContent = '新增遊戲';
+                document.getElementById('gmId').value = ''; document.getElementById('gmName').value = ''; document.getElementById('gmCurrency').value = '原石';
+            }
+            document.getElementById('gameModal').classList.remove('hidden');
+        }
+
+        function saveGame(e) {
+            e.preventDefault();
+            const id = document.getElementById('gmId').value;
+            const payload = { name: document.getElementById('gmName').value.trim(), currencyName: document.getElementById('gmCurrency').value.trim(), color: document.getElementById('gmColor').value, resetTime: document.getElementById('gmResetTime').value };
+            if (id) { const g = state.games.find(x => x.id === id); if (g) Object.assign(g, payload); }
+            else { const ng = { id: 'g_' + Date.now(), ...payload, services: [] }; state.games.push(ng); selectedGameIdForPricing = ng.id; }
+            saveState(); closeModal('gameModal'); renderAll(); showToast('遊戲已儲存！', 'success');
+        }
+
+        function openServiceModal(srvId = null) {
+            const g = getGameById(selectedGameIdForPricing);
+            if (srvId) {
+                const s = g.services.find(x => x.id === srvId);
+                document.getElementById('serviceModalTitle').textContent = '編輯委託細項';
+                document.getElementById('srvId').value = s.id; document.getElementById('srvName').value = s.name;
+                document.getElementById('srvPrice').value = s.price; document.getElementById('srvUnit').value = s.unit; document.getElementById('srvType').value = s.type;
+            } else {
+                document.getElementById('serviceModalTitle').textContent = '新增委託細項';
+                document.getElementById('srvId').value = ''; document.getElementById('srvName').value = '';
+            }
+            document.getElementById('serviceModal').classList.remove('hidden');
+        }
+
+        function saveService(e) {
+            e.preventDefault();
+            const g = state.games.find(x => x.id === selectedGameIdForPricing);
+            if (!g) return;
+            const srvId = document.getElementById('srvId').value;
+            const payload = { name: document.getElementById('srvName').value.trim(), price: Number(document.getElementById('srvPrice').value) || 0, unit: document.getElementById('srvUnit').value.trim(), type: document.getElementById('srvType').value };
+            if (srvId) { const i = g.services.findIndex(x => x.id === srvId); if (i !== -1) g.services[i] = { ...g.services[i], ...payload }; }
+            else g.services.push({ id: 'srv_' + Date.now(), ...payload });
+            saveState(); closeModal('serviceModal'); renderGamesAndPricing(); showToast('細項已儲存！', 'success');
+        }
+
+        function deleteService(srvId) {
+            const g = state.games.find(x => x.id === selectedGameIdForPricing);
+            if (!g) return;
+            g.services = g.services.filter(x => x.id !== srvId);
+            saveState(); renderGamesAndPricing(); showToast('已刪除細項', 'success');
+        }
+
+        // ==================== 6. 活動與高難倒數 ====================
+        function renderTimers() {
+            const sorted = [...state.timers].sort((a, b) => new Date(a.endTime) - new Date(b.endTime));
+            const now = Date.now();
+            document.getElementById('timersContainer').innerHTML = sorted.map(t => {
+                const g = getGameById(t.gameId);
+                const isUrgent = (new Date(t.endTime).getTime() - now) <= 48 * 3600000;
+                return `
+                    <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4 ${isUrgent ? 'border-rose-500/60' : ''}">
+                        <div class="space-y-2">
+                            <div class="flex justify-between"><span class="text-xs font-bold px-2.5 py-0.5 rounded-lg" style="background:${g.color}20; color:${g.color}">${escapeHtml(g.name)}</span><span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">${escapeHtml(t.type)}</span></div>
+                            <h3 class="text-base font-bold text-white">${escapeHtml(t.name)}</h3>
+                            <div class="bg-[#07090e] rounded-xl p-3 border border-slate-800 text-center">
+                                <div class="text-lg font-mono font-extrabold ${isUrgent ? 'text-rose-400' : 'text-cyan-400'} live-countdown" data-endtime="${t.endTime}">計算中...</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+                            <div class="flex gap-1">
+                                <button onclick="extendTimer('${t.id}', 7)" class="px-2 py-1 rounded-lg bg-slate-800 text-[11px] text-cyan-300 font-semibold">+7天</button>
+                                <button onclick="extendTimer('${t.id}', 14)" class="px-2 py-1 rounded-lg bg-slate-800 text-[11px] text-cyan-300 font-semibold">+14天</button>
+                                <button onclick="extendTimer('${t.id}', 30)" class="px-2 py-1 rounded-lg bg-slate-800 text-[11px] text-cyan-300 font-semibold">+30天</button>
+                            </div>
+                            <div class="flex gap-1">
+                                <button onclick="openTimerModal('${t.id}')" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-cyan-400"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                                <button onclick="openConfirmModal('deleteTimer', '${t.id}')" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-rose-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+            updateLiveCountdowns();
+        }
+
+        function updateLiveCountdowns() {
+            const now = Date.now();
+            document.querySelectorAll('.live-countdown').forEach(el => {
+                const diff = new Date(el.dataset.endtime).getTime() - now;
+                if (diff <= 0) el.textContent = '已到期 / 待重置';
+                else {
+                    const d = Math.floor(diff / 86400000), h = Math.floor((diff % 86400000) / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
+                    el.textContent = `${d}天 ${String(h).padStart(2,'0')}時 ${String(m).padStart(2,'0')}分 ${String(s).padStart(2,'0')}秒`;
+                }
+            });
+        }
+
+        function extendTimer(id, days) {
+            const t = state.timers.find(x => x.id === id);
+            if (!t) return;
+            t.endTime = new Date(Math.max(Date.now(), new Date(t.endTime).getTime()) + days * 86400000).toISOString();
+            saveState(); renderTimers(); showToast(`已順延 ${days} 天！`, 'success');
+        }
+
+        function openTimerModal(id = null) {
+            if (id) {
+                const t = state.timers.find(x => x.id === id);
+                document.getElementById('timerModalTitle').textContent = '編輯倒數提醒';
+                document.getElementById('tmId').value = t.id; document.getElementById('tmGameId').value = t.gameId; document.getElementById('tmName').value = t.name; document.getElementById('tmType').value = t.type;
+                document.getElementById('tmEndTime').value = new Date(new Date(t.endTime).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+            } else {
+                document.getElementById('timerModalTitle').textContent = '新增倒數提醒';
+                document.getElementById('tmId').value = ''; document.getElementById('tmName').value = '';
+                document.getElementById('tmEndTime').value = new Date(Date.now() + 48 * 3600000 - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+            }
+            document.getElementById('timerModal').classList.remove('hidden');
+        }
+
+        function saveTimer(e) {
+            e.preventDefault();
+            const id = document.getElementById('tmId').value;
+            const payload = { gameId: document.getElementById('tmGameId').value, name: document.getElementById('tmName').value.trim(), type: document.getElementById('tmType').value, cycleDays: Number(document.getElementById('tmCycleDays').value) || 0, endTime: new Date(document.getElementById('tmEndTime').value).toISOString() };
+            if (id) { const i = state.timers.findIndex(x => x.id === id); if (i !== -1) state.timers[i] = { ...state.timers[i], ...payload }; }
+            else state.timers.push({ id: 'tm_' + Date.now(), ...payload });
+            saveState(); closeModal('timerModal'); renderTimers(); showToast('提醒已儲存！', 'success');
+        }
+
+        function buildUrgentTimersText() {
+            const now = Date.now();
+            const urgent = state.timers.filter(t => new Date(t.endTime).getTime() - now <= 72 * 3600000);
+            if (!urgent.length) return '🎉 未來 72 小時內無即將到期項目。';
+            return `⏰ 【72小時內到期提醒】\n` + urgent.map(t => `🔸 [${getGameById(t.gameId).name}] ${t.name} (剩約 ${Math.max(0, Math.round((new Date(t.endTime)-now)/3600000))} 小時)`).join('\n');
+        }
+        function copyUpcomingTimers() { copyToClipboard(buildUrgentTimersText(), '已複製到期清單！'); }
+
+        // ==================== 7. 雙向機器人模擬器 & Webhook & 程式碼範本 ====================
+        function appendBotMsg(sender, htmlText, isUser = false) {
+            const log = document.getElementById('botChatLog');
+            const div = document.createElement('div');
+            div.className = isUser
+                ? 'bg-cyan-500/15 border border-cyan-500/30 rounded-xl p-3 text-cyan-200 ml-8'
+                : 'bg-slate-900/90 border border-slate-800 rounded-xl p-3 text-slate-200 mr-4 leading-relaxed whitespace-pre-wrap';
+            div.innerHTML = `<span class="font-bold ${isUser ? 'text-cyan-400' : 'text-pink-400'}">${sender}：</span>${htmlText}`;
+            log.appendChild(div);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        function clearBotChat() { document.getElementById('botChatLog').innerHTML = ''; }
+        function handleBotInput(e) {
+            e.preventDefault();
+            const inp = document.getElementById('botCmdInput');
+            const cmd = inp.value.trim();
+            if (!cmd) return;
+            inp.value = '';
+            runBotCommand(cmd);
+        }
+
+        function runBotCommand(cmd) {
+            appendBotMsg('您', escapeHtml(cmd), true);
+            const parts = cmd.trim().split(/\s+/);
+            const action = parts[0];
+
+            if (action === '/查詢' && parts[1]) {
+                const kw = parts[1];
+                const matched = state.orders.filter(o => o.clientName.includes(kw));
+                if (!matched.length) return appendBotMsg('🤖 BoostBot', `找不到客戶「${escapeHtml(kw)}」的訂單。`);
+                const reply = matched.map(o => {
+                    const g = getGameById(o.gameId);
+                    const p = getOrderPayInfo(o);
+                    const done = (o.items || []).filter(i => i.done).length;
+                    return `📌 [${g.name}] ${o.clientName} (${o.status})\n   進度：${done}/${o.items.length} 項完成 | 待收尾款：NT$ ${p.remain.toLocaleString()} | 到期日：${o.dueDate || '未設'}`;
+                }).join('\n\n');
+                appendBotMsg('🤖 BoostBot', reply);
+            } else if (action === '/done' && parts[1]) {
+                const cName = parts[1], gName = parts[2] || '';
+                const ord = state.orders.find(o => o.status === '進行中' && o.clientName.includes(cName) && (!gName || getGameById(o.gameId).name.includes(gName)));
+                if (!ord) return appendBotMsg('🤖 BoostBot', `找不到符合「${escapeHtml(cName)} ${escapeHtml(gName)}」的進行中訂單。`);
+                ord.items.forEach(i => i.done = true);
+                saveState(); renderAll();
+                appendBotMsg('🤖 BoostBot', `✅ 已將【${getGameById(ord.gameId).name} - ${ord.clientName}】所有今日任務標記為完成，並同步至儀表板！`);
+            } else if (action === '/快照' && parts[1] && parts[2] && parts[3]) {
+                const cName = parts[1], before = Number(parts[2]), after = Number(parts[3]);
+                const ord = state.orders.find(o => o.status === '進行中' && o.clientName.includes(cName));
+                if (!ord) return appendBotMsg('🤖 BoostBot', `找不到客戶「${escapeHtml(cName)}」的進行中訂單。`);
+                if (!ord.snapshots) ord.snapshots = [];
+                ord.snapshots.unshift({ date: new Date().toLocaleDateString('zh-TW'), before, after, beforeUrl: '', afterUrl: '' });
+                saveState(); renderAll();
+                const diff = after - before;
+                appendBotMsg('🤖 BoostBot', `📸 已寫入【${ord.clientName}】今日快照：${before} → ${after} (${diff >= 0 ? '+' + diff : diff + ' ⚠️ 注意資源減少'})`);
+            } else if (action === '/到期') {
+                const todayMs = new Date().setHours(0, 0, 0, 0);
+                const exp = state.orders.filter(o => o.status === '進行中' && o.dueDate && Math.ceil((new Date(o.dueDate).setHours(0,0,0,0) - todayMs)/86400000) <= 3);
+                if (!exp.length) return appendBotMsg('🤖 BoostBot', '✨ 未來 3 天內沒有即將到期的包月訂單。');
+                appendBotMsg('🤖 BoostBot', `⏰ 3 天內到期訂單：\n` + exp.map(o => `• [${getGameById(o.gameId).name}] ${o.clientName} — 到期日 ${o.dueDate}`).join('\n'));
+            } else {
+                appendBotMsg('🤖 BoostBot', '無法辨識指令，請使用：\n/查詢 [客戶名]\n/done [客戶名] [遊戲名]\n/快照 [客戶名] [上號前] [下號後]\n/到期');
+            }
+        }
+
+        // Webhook
+        function saveWebhookSettings() {
+            state.settings = { webhookUrl: document.getElementById('webhookUrlInput').value.trim(), reportPrefix: document.getElementById('reportPrefixInput').value.trim(), reportSuffix: document.getElementById('reportSuffixInput').value.trim() };
+            saveState(); showToast('設定已保存', 'success');
+        }
+        async function sendDiscordMessage(content, msg = '已推送至 Discord！') {
+            const url = state.settings?.webhookUrl;
+            if (!url || !url.startsWith('https://discord.com/api/webhooks/')) return showToast('請先填入有效的 Discord Webhook URL', 'error');
+            try {
+                const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content }) });
+                if (res.ok) showToast(msg, 'success'); else showToast(`發送失敗 (${res.status})`, 'error');
+            } catch { showToast('發送失敗，請檢查網路', 'error'); }
+        }
+        function testDiscordWebhook() { sendDiscordMessage('✅ **代肝管理系統 v3.0** Webhook 測試連線成功！'); }
+        function pushDailySummaryToDiscord() {
+            const active = state.orders.filter(o => o.status === '進行中');
+            const txt = `📊 **【今日代肝進度總覽】**\n` + active.map(o => `• [${getGameById(o.gameId).name}] **${o.clientName}** (${o.items.filter(i=>i.done).length}/${o.items.length})`).join('\n');
+            sendDiscordMessage(txt, '今日總覽已推送至 Discord！');
+        }
+        function pushUrgentTimersToDiscord() { sendDiscordMessage(buildUrgentTimersText(), '72 小時提醒已推送！'); }
+
+        // Bot 部署程式碼範本
+        const BOT_TEMPLATES = {
+            discord: `// ============================================================
+// Discord 雙向代肝機器人 (Node.js + discord.js v14 + Firebase Admin)
+// 安裝套件：npm install discord.js firebase-admin dotenv
+// ============================================================
+const { Client, GatewayIntentBits } = require('discord.js');
+const admin = require('firebase-admin');
+require('dotenv').config();
+
+admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
+const db = admin.firestore();
+const DOC_PATH = 'gbgm_rooms/YOUR_ROOM_CODE';
+
+const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent] });
+
+client.on('messageCreate', async (msg) => {
+  if (msg.author.bot || !msg.content.startsWith('/')) return;
+  const [cmd, arg1, arg2, arg3] = msg.content.trim().split(/\\s+/);
+  const snap = await db.doc(DOC_PATH).get();
+  if (!snap.exists) return msg.reply('❌ 找不到雲端資料庫文件');
+  const state = JSON.parse(snap.data().payload);
+
+  if (cmd === '/查詢' && arg1) {
+    const found = state.orders.filter(o => o.clientName.includes(arg1));
+    if (!found.length) return msg.reply('找不到該客戶訂單');
+    const reply = found.map(o => \`📌 \${o.clientName} (\${o.status}) | 進度：\${o.items.filter(i=>i.done).length}/\${o.items.length}\`).join('\\n');
+    return msg.reply(reply);
+  }
+  if (cmd === '/done' && arg1) {
+    const ord = state.orders.find(o => o.status === '進行中' && o.clientName.includes(arg1));
+    if (!ord) return msg.reply('找不到進行中訂單');
+    ord.items.forEach(i => i.done = true);
+    await db.doc(DOC_PATH).set({ payload: JSON.stringify(state), updatedAt: Date.now() }, { merge: true });
+    return msg.reply(\`✅ 已打卡完成 \${ord.clientName} 今日任務並同步至網頁！\`);
+  }
+});
+
+client.login(process.env.DISCORD_BOT_TOKEN);`,
+            line: `// ============================================================
+// LINE 雙向代肝機器人 (Node.js + Express + @line/bot-sdk + Firebase)
+// 安裝套件：npm install express @line/bot-sdk firebase-admin dotenv
+// ============================================================
+const express = require('express');
+const line = require('@line/bot-sdk');
+const admin = require('firebase-admin');
+require('dotenv').config();
+
+admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
+const db = admin.firestore();
+const DOC_PATH = 'gbgm_rooms/YOUR_ROOM_CODE';
+
+const config = { channelAccessToken: process.env.LINE_ACCESS_TOKEN, channelSecret: process.env.LINE_CHANNEL_SECRET };
+const client = new line.Client(config);
+const app = express();
+
+app.post('/webhook', line.middleware(config), async (req, res) => {
+  await Promise.all(req.body.events.map(async (ev) => {
+    if (ev.type !== 'message' || ev.message.type !== 'text') return;
+    const [cmd, arg1] = ev.message.text.trim().split(/\\s+/);
+    const snap = await db.doc(DOC_PATH).get();
+    if (!snap.exists) return;
+    const state = JSON.parse(snap.data().payload);
+
+    if (cmd === '/查詢' && arg1) {
+      const found = state.orders.filter(o => o.clientName.includes(arg1));
+      const text = found.length ? found.map(o => \`📌 \${o.clientName} (\${o.status}) 進度 \${o.items.filter(i=>i.done).length}/\${o.items.length}\`).join('\\n') : '查無此客戶';
+      return client.replyMessage(ev.replyToken, { type: 'text', text });
+    }
+  }));
+  res.sendStatus(200);
+});
+
+app.listen(process.env.PORT || 3000, () => console.log('LINE Bot Ready'));`
+        };
+
+        function switchBotCodeTab(type) {
+            currentBotCodeTab = type;
+            document.getElementById('btnCodeDiscord').className = type === 'discord' ? 'px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold transition' : 'px-3.5 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold transition';
+            document.getElementById('btnCodeLine').className = type === 'line' ? 'px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold transition' : 'px-3.5 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold transition';
+            renderBotCodePreview();
+        }
+        function renderBotCodePreview() { document.getElementById('botCodePreview').textContent = BOT_TEMPLATES[currentBotCodeTab]; }
+        function copyBotTemplateCode() { copyToClipboard(BOT_TEMPLATES[currentBotCodeTab], `已複製 ${currentBotCodeTab.toUpperCase()} Bot 完整程式碼！`); }
+
+        // ==================== 確認視窗 / 匯出匯入 / 工具 ====================
+        function openConfirmModal(action, payload = null) {
+            const title = document.getElementById('confirmTitle'), msg = document.getElementById('confirmMsg'), btn = document.getElementById('confirmOkBtn');
+            if (action === 'resetDaily') {
+                title.textContent = '隔日重置日常'; msg.textContent = '確定要重置所有「每日重複」項目的勾選狀態嗎？';
+                btn.onclick = () => { state.orders.forEach(o => (o.items || []).forEach(i => { if (i.type === 'daily') i.done = false; })); saveState(); renderAll(); closeModal('confirmModal'); showToast('已重置每日重複項目！', 'success'); };
+            } else if (action === 'deleteOrder') {
+                title.textContent = '刪除訂單'; msg.textContent = '確定要永久刪除此筆訂單嗎？';
+                btn.onclick = () => { state.orders = state.orders.filter(o => o.id !== payload); saveState(); renderAll(); closeModal('confirmModal'); showToast('訂單已刪除', 'success'); };
+            } else if (action === 'deleteClient') {
+                title.textContent = '刪除客戶檔案'; msg.textContent = '確定要刪除此客戶檔案嗎？';
+                btn.onclick = () => { state.clients = state.clients.filter(c => c.id !== payload); saveState(); renderAll(); closeModal('confirmModal'); showToast('客戶檔案已刪除', 'success'); };
+            } else if (action === 'deleteTimer') {
+                title.textContent = '刪除提醒'; msg.textContent = '確定要刪除此倒數計時器嗎？';
+                btn.onclick = () => { state.timers = state.timers.filter(t => t.id !== payload); saveState(); renderTimers(); closeModal('confirmModal'); showToast('已刪除提醒', 'success'); };
+            } else if (action === 'deleteGame') {
+                title.textContent = '刪除遊戲'; msg.textContent = '確定要刪除此遊戲與價目表嗎？';
+                btn.onclick = () => { if (state.games.length <= 1) return showToast('至少保留一款遊戲', 'error'); state.games = state.games.filter(g => g.id !== payload); saveState(); renderAll(); closeModal('confirmModal'); showToast('遊戲已刪除', 'success'); };
+            } else if (action === 'resetSample') {
+                title.textContent = '重置範例資料'; msg.textContent = '確定要還原為 v3.0 預設範例資料嗎？';
+                btn.onclick = () => { state = getDefaultState(); selectedGameIdForPricing = state.games[0].id; saveState(); renderAll(); closeModal('confirmModal'); showToast('已還原範例資料', 'success'); };
+            }
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        function exportData() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = `代肝系統v3備份_${new Date().toISOString().slice(0,10)}.json`;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+            showToast('已匯出 JSON 備份檔！', 'success');
+        }
+
+        function importData(e) {
+            const file = e.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    if (Array.isArray(parsed.games) && Array.isArray(parsed.orders)) { state = parsed; saveState(); renderAll(); showToast('備份匯入成功！', 'success'); }
+                    else showToast('無效的檔案格式', 'error');
+                } catch { showToast('解析 JSON 失敗', 'error'); }
+                e.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function copyToClipboard(text, msg) {
+            const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); showToast(msg, 'success'); } catch { showToast('複製失敗', 'error'); }
+            document.body.removeChild(ta);
+        }
+
+        function showToast(message, type = 'success') {
+            const c = document.getElementById('toastContainer');
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto bg-[#0f1420] border ${type === 'success' ? 'border-cyan-500/50 text-cyan-300' : 'border-rose-500/50 text-rose-300'} px-4 py-2.5 rounded-xl shadow-xl text-xs font-semibold transition-all duration-300 translate-y-2 opacity-0`;
+            el.textContent = message;
+            c.appendChild(el);
+            requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => { el.classList.add('opacity-0'); setTimeout(() => el.remove(), 300); }, 2600);
+        }
+
+        function escapeHtml(str) { return String(str ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+        // 將所有 HTML inline 事件函式掛載到 window
+        Object.assign(window, {
+            switchTab, togglePrivacyMode, openSyncModal, applySyncRoom, manualSyncNow,
+            openOrderModal, onOrderClientSelect, renderOrderModalServices, recalcOrderModalAmount, saveOrder, quickPay,
+            toggleOrderItem, openSnapshotModal, previewSnapDiff, saveSnapshot, copyOrderReport, pushOrderReportToDiscord, copyRenewalPitch,
+            openClientModal, saveClient,
+            selectGameForPricing, toggleQuoteService, setQuoteQty, updateQuickQuote, copyQuickQuote, convertQuoteToOrder,
+            openGameModal, saveGame, openServiceModal, saveService, deleteService,
+            extendTimer, openTimerModal, saveTimer, copyUpcomingTimers,
+            clearBotChat, handleBotInput, runBotCommand, saveWebhookSettings, testDiscordWebhook, pushDailySummaryToDiscord, pushUrgentTimersToDiscord,
+            switchBotCodeTab, copyBotTemplateCode,
+            openConfirmModal, closeModal, exportData, importData, renderDailyBoard, renderOrders
+        });
+
+        // 啟動應用程式
+        window.addEventListener('DOMContentLoaded', () => {
+            loadLocalBackup();
+            loadSettingsToInputs();
+            switchTab('dashboard');
+            renderAll();
+            setInterval(updateLiveCountdowns, 1000);
+            initFirebase();
+        });
+    </script>
+</body>
+</html>
